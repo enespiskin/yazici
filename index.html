@@ -1,0 +1,1560 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1e3a5f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Yazıcı Servis" />
+  <title>Yazıcı Tamir & Toner Dolum Takip Sistemi</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f3f5f9;
+    }
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #printArea, #printArea * {
+        visibility: visible;
+      }
+      #printArea {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        box-shadow: none !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col text-slate-800">
+
+  <!-- BİLDİRİM (TOAST) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl items-center gap-2.5 text-sm transition-all">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+    <span id="toastText">İşlem başarılı</span>
+  </div>
+
+  <!-- GİRİŞ EKRANI (KİLİTLENDİĞİNDE GÖRÜNÜR) -->
+  <div id="loginScreen" class="hidden min-h-screen bg-[#162d4a] items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-8 text-center">
+      <div class="w-20 h-20 bg-[#1e3a5f] rounded-xl mx-auto mb-5 flex items-center justify-center shadow-md text-white">
+        <i data-lucide="printer" class="w-10 h-10"></i>
+      </div>
+      <h1 class="text-2xl font-bold text-[#1e3a5f] leading-tight">
+        Yazıcı Servis &<br />Toner Dolum CRM
+      </h1>
+      <p class="text-slate-500 text-sm mt-2 mb-6">Teknik Servis ve Müşteri Yönetimi</p>
+
+      <div id="loginError" class="hidden mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs">
+        Lütfen e-posta ve şifre alanlarını doldurun.
+      </div>
+
+      <form id="loginForm" class="text-left space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5 flex items-center gap-1.5">
+            <i data-lucide="mail" class="w-3.5 h-3.5 text-slate-600"></i>
+            E-Posta Adresi
+          </label>
+          <input
+            type="email"
+            id="loginEmail"
+            class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]"
+            placeholder="servis@firmaadi.com"
+          />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5 flex items-center gap-1.5">
+            <i data-lucide="lock" class="w-3.5 h-3.5 text-slate-600"></i>
+            Şifre
+          </label>
+          <input
+            type="password"
+            id="loginPassword"
+            class="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]"
+            placeholder="••••••••••••"
+          />
+        </div>
+
+        <button
+          type="submit"
+          class="w-full py-3 rounded-lg bg-[#1e3a5f] hover:bg-[#152a45] text-white font-semibold text-sm shadow-md transition flex items-center justify-center gap-2 cursor-pointer"
+        >
+          <span>➔ Giriş Yap</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ANA UYGULAMA EKRANI -->
+  <div id="appScreen" class="min-h-screen flex flex-col">
+    <!-- ÜST LACİVERT BAR -->
+    <header class="bg-[#1e3a5f] text-white shadow-md sticky top-0 z-30">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-lg bg-white/15 flex items-center justify-center font-bold border border-white/20">
+            <i data-lucide="printer" class="w-5 h-5 text-white"></i>
+          </div>
+          <div>
+            <h1 class="font-bold text-base sm:text-lg leading-tight">
+              Yazıcı Tamir & Toner Dolum
+            </h1>
+            <p class="text-xs text-sky-200 hidden sm:block">
+              Teknik Servis, Dolum, Parça ve Tahsilat Takip Sistemi
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-2.5">
+          <button
+            onclick="openCloudModal()"
+            id="btnCloudStatus"
+            class="bg-white/15 hover:bg-white/25 text-white px-3 py-2 rounded-lg text-xs sm:text-sm font-medium flex items-center gap-1.5 transition cursor-pointer"
+            title="Cihazlar Arası Ortak Bulut Senkronizasyonu ve Yedekleme"
+          >
+            <span id="cloudDot" class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
+            <span id="cloudStatusText" class="hidden md:inline">Ortak Bulut Aktif</span>
+          </button>
+
+          <button
+            onclick="openNewOrderModal()"
+            class="bg-white text-[#1e3a5f] hover:bg-sky-50 font-bold px-3.5 py-2 rounded-lg text-xs sm:text-sm shadow-sm flex items-center gap-1.5 transition cursor-pointer"
+          >
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Yeni Kayıt Ekle</span>
+          </button>
+
+          <button
+            onclick="lockScreen()"
+            title="Ekranı Kilitle"
+            class="bg-white/15 hover:bg-white/25 text-white px-3 py-2 rounded-lg text-xs sm:text-sm flex items-center gap-1.5 transition cursor-pointer"
+          >
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+            <span class="hidden lg:inline">Kilitle</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ANA İÇERİK -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+      <!-- ÖZET KARTLARI (5 KART) -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
+        <!-- 1. Toplam Servis Kaydı -->
+        <div class="bg-white p-4 rounded-xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-xs font-medium text-slate-500">Toplam Kayıt</p>
+            <p id="statTotalCustomers" class="text-xl sm:text-2xl font-bold text-slate-800 mt-1">0</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+            <i data-lucide="users" class="w-5 h-5"></i>
+          </div>
+        </div>
+
+        <!-- 2. Serviste / İşlemde -->
+        <div class="bg-white p-4 rounded-xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-xs font-medium text-slate-500">Serviste / İşlemde</p>
+            <p id="statActiveOrders" class="text-xl sm:text-2xl font-bold text-amber-600 mt-1">0</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+            <i data-lucide="wrench" class="w-5 h-5"></i>
+          </div>
+        </div>
+
+        <!-- 3. Toplam Tutar (Ciro) -->
+        <div class="bg-white p-4 rounded-xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-xs font-medium text-slate-500">Toplam Tutar (Ciro)</p>
+            <p id="statTotalRevenue" class="text-lg sm:text-xl font-bold text-blue-600 mt-1">0 ₺</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+            <i data-lucide="trending-up" class="w-5 h-5"></i>
+          </div>
+        </div>
+
+        <!-- 4. Toplam Alınan Para -->
+        <div class="bg-white p-4 rounded-xl border border-emerald-200 bg-emerald-50/20 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-xs font-semibold text-emerald-700">Toplam Alınan Para</p>
+            <p id="statTotalCollected" class="text-lg sm:text-xl font-bold text-emerald-600 mt-1">0 ₺</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+            <i data-lucide="banknote" class="w-5 h-5"></i>
+          </div>
+        </div>
+
+        <!-- 5. Toplam Kalan Alacak -->
+        <div class="bg-white p-4 rounded-xl border border-rose-200 bg-rose-50/20 shadow-sm flex items-center justify-between col-span-2 sm:col-span-1">
+          <div>
+            <p class="text-xs font-semibold text-rose-700">Toplam Kalan Alacak</p>
+            <p id="statTotalReceivable" class="text-lg sm:text-xl font-bold text-rose-600 mt-1">0 ₺</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+            <i data-lucide="wallet" class="w-5 h-5"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- SERVİS & DOLUM LİSTESİ ANA KARTI -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden">
+        <!-- Başlık ve Üst Aksiyon Butonları -->
+        <div class="p-5 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-[#1e3a5f]">Servis & Dolum Kayıtları</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+              Müşteri adı, telefon, yazıcı modeli veya kartuş koduna göre saniyeler içinde arayın
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              onclick="openNewOrderModal()"
+              class="px-3.5 py-2 rounded-lg bg-[#1e3a5f] hover:bg-[#152a45] text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition cursor-pointer"
+            >
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>Yeni Servis / Dolum Ekle</span>
+            </button>
+
+            <button
+              id="btnExportCSV"
+              onclick="exportToCSV()"
+              class="px-3.5 py-2 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-medium flex items-center gap-1.5 transition cursor-pointer disabled:opacity-40"
+            >
+              <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600"></i>
+              <span>Excel İndir</span>
+            </button>
+
+            <button
+              id="btnClearAll"
+              onclick="openClearAllModal()"
+              class="hidden px-3.5 py-2 rounded-lg border border-rose-200 bg-rose-50/60 hover:bg-rose-100 text-rose-700 text-xs sm:text-sm font-medium items-center gap-1.5 transition cursor-pointer"
+            >
+              <i data-lucide="trash-2" class="w-4 h-4 text-rose-600"></i>
+              <span>Tüm Kayıtları Temizle</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Arama, Durum Seçimi ve Sayfa Başına Filtre Alanı -->
+        <div class="p-5 sm:p-6 bg-slate-50/60 border-b border-slate-100 space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+            <!-- Arama Kutusu -->
+            <div class="md:col-span-5">
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Arama:</label>
+              <div class="relative">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input
+                  type="text"
+                  id="searchInput"
+                  oninput="handleFilterChange()"
+                  placeholder="Müşteri, telefon, yazıcı/toner modeli (Örn: HP 85A)..."
+                  class="w-full pl-10 pr-8 py-2.5 bg-white rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]"
+                />
+              </div>
+            </div>
+
+            <!-- İşlem Durumu Dropdown -->
+            <div class="md:col-span-4">
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Servis / İşlem Durumu:</label>
+              <select
+                id="statusSelect"
+                onchange="handleStatusDropdownChange(this.value)"
+                class="w-full px-3.5 py-2.5 bg-white rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#1e3a5f] cursor-pointer"
+              >
+                <option value="Tümü">Tümü</option>
+                <option value="Teslim Alındı">Teslim Alındı</option>
+                <option value="Arıza Tespiti">Arıza Tespiti</option>
+                <option value="Tamir / Dolumda">Tamir / Dolumda</option>
+                <option value="Parça Bekliyor">Parça Bekliyor</option>
+                <option value="Hazır">Hazır</option>
+                <option value="Teslim Edildi">Teslim Edildi</option>
+              </select>
+            </div>
+
+            <!-- Sayfa Başına Gösterim -->
+            <div class="md:col-span-3">
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">Sayfa Başına:</label>
+              <select
+                id="itemsPerPageSelect"
+                onchange="handleFilterChange()"
+                class="w-full px-3.5 py-2.5 bg-white rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#1e3a5f] cursor-pointer"
+              >
+                <option value="10">10</option>
+                <option value="25">25</option>
+                <option value="50">50</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Hızlı Durum Filtre Hapları -->
+          <div id="statusPillsContainer" class="flex items-center gap-2 overflow-x-auto pb-1 pt-1"></div>
+        </div>
+
+        <!-- MASAÜSTÜ TABLO GÖRÜNÜMÜ -->
+        <div class="hidden md:block overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-[#1e3a5f] text-white text-xs uppercase tracking-wider">
+                <th class="py-3.5 px-4 font-semibold">Müşteri / Firma</th>
+                <th class="py-3.5 px-4 font-semibold">Telefon</th>
+                <th class="py-3.5 px-4 font-semibold">Cihaz / Toner & İşlem</th>
+                <th class="py-3.5 px-4 font-semibold">Giriş / Teslim</th>
+                <th class="py-3.5 px-4 font-semibold">Durum</th>
+                <th class="py-3.5 px-4 font-semibold">Toplam / Alınan / Kalan</th>
+                <th class="py-3.5 px-4 font-semibold text-right">İşlemler</th>
+              </tr>
+            </thead>
+            <tbody id="desktopTableBody" class="divide-y divide-slate-200 text-sm"></tbody>
+          </table>
+        </div>
+
+        <!-- MOBİL KART GÖRÜNÜMÜ -->
+        <div id="mobileCardsContainer" class="md:hidden divide-y divide-slate-200"></div>
+
+        <!-- ALT SAYFALAMA VE KAYIT SAYISI -->
+        <div class="p-4 sm:px-6 bg-slate-50/70 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600">
+          <div id="paginationCountText">0 kayıt</div>
+          <div id="paginationControls" class="flex items-center gap-1.5"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- ALT FOOTER -->
+    <footer class="bg-[#1e3a5f] text-white mt-10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between text-xs">
+        <span>Yazıcı Tamir & Kartuş Toner Dolum Yönetimi</span>
+        <span class="px-2.5 py-1 rounded-full bg-white/15 font-medium">v1.0 Servis CRM</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- MODAL 1: YENİ SERVİS / DOLUM KAYDI FORMU -->
+  <div id="orderFormModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-6 py-4 bg-[#1e3a5f] text-white flex items-center justify-between">
+        <div>
+          <h3 id="formModalTitle" class="font-bold text-lg">Yeni Yazıcı Servis / Toner Dolum Kaydı</h3>
+          <p class="text-xs text-sky-200">Müşteri bilgilerini, cihaz/kartuş detaylarını ve ücret bilgisini girin</p>
+        </div>
+        <button onclick="closeOrderFormModal()" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="orderForm" onsubmit="handleSaveOrder(event)" class="p-5 sm:p-6 overflow-y-auto space-y-6 flex-1">
+        <!-- Müşteri ve Tarih Bilgileri -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Müşteri Adı / Firma *</label>
+            <input type="text" id="fieldFullName" required placeholder="Örn: Yılmaz Muhasebe / Ahmet Bey" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-[#1e3a5f] focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Telefon Numarası *</label>
+            <input type="text" id="fieldPhone" required placeholder="Örn: 0532 000 00 00" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-[#1e3a5f] focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Servis / İşlem Durumu</label>
+            <select id="fieldStatus" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-[#1e3a5f] focus:outline-none">
+              <option value="Teslim Alındı">Teslim Alındı</option>
+              <option value="Arıza Tespiti">Arıza Tespiti</option>
+              <option value="Tamir / Dolumda">Tamir / Dolumda</option>
+              <option value="Parça Bekliyor">Parça Bekliyor</option>
+              <option value="Hazır">Hazır</option>
+              <option value="Teslim Edildi">Teslim Edildi</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Giriş (Kabul) Tarihi</label>
+            <input type="date" id="fieldOrderDate" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-[#1e3a5f] focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Planlanan Teslim Tarihi</label>
+            <input type="date" id="fieldDeliveryDate" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-[#1e3a5f] focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Adres / Konum (Opsiyonel)</label>
+            <input type="text" id="fieldAddress" placeholder="Firma adresi veya teslim alınacak yer" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-[#1e3a5f] focus:outline-none" />
+          </div>
+        </div>
+
+        <!-- Cihaz, Kartuş ve Toner İşlem Kalemleri -->
+        <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/70 space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="text-sm font-bold text-[#1e3a5f] flex items-center gap-1.5">
+              <i data-lucide="wrench" class="w-4 h-4"></i>
+              <span>Yazıcı / Kartuş / Toner İşlem Kalemleri</span>
+            </h4>
+            <button type="button" onclick="addServiceItemRow()" class="px-3 py-1.5 rounded-lg bg-[#1e3a5f] text-white text-xs font-semibold hover:bg-[#152a45] flex items-center gap-1 cursor-pointer">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>Cihaz / Toner Ekle</span>
+            </button>
+          </div>
+          <div id="serviceItemsContainer" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Muhasebe: Toplam Tutar, Alınan Para, Kalan Bakiye & Teknisyen Notu -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-sky-50/50 p-4 rounded-xl border border-sky-100">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Toplam Servis / Dolum Tutarı (₺)</label>
+            <input type="number" id="fieldTotalAmount" oninput="updateRemainingDisplay()" placeholder="0" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 bg-white text-sm font-semibold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-emerald-700 mb-1">Alınan Ödeme / Kapora (₺)</label>
+            <input type="number" id="fieldDepositAmount" oninput="updateRemainingDisplay()" placeholder="0" class="w-full px-3.5 py-2 rounded-lg border border-emerald-300 bg-white text-sm font-semibold text-emerald-700" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-rose-700 mb-1">Kalan Bakiye (Otomatik)</label>
+            <div id="fieldRemainingDisplay" class="w-full px-3.5 py-2 rounded-lg border border-slate-200 bg-slate-100 text-sm font-bold text-rose-600">
+              0 ₺
+            </div>
+          </div>
+          <div class="sm:col-span-3">
+            <label class="block text-xs font-bold text-slate-700 mb-1">Teknisyen Notu / Teslim Alınan Aksesuarlar</label>
+            <textarea id="fieldNotes" rows="2" placeholder="Örn: Güç kablosu teslim alındı, USB kablo yok. Kağıt pateni aşınmış, test çıktısı alındı..." class="w-full px-3.5 py-2 rounded-lg border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-[#1e3a5f] focus:outline-none"></textarea>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-3 pt-2 border-t border-slate-200">
+          <button type="button" onclick="closeOrderFormModal()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50 cursor-pointer">
+            İptal
+          </button>
+          <button type="submit" id="btnSubmitOrder" class="px-6 py-2.5 rounded-xl bg-[#1e3a5f] hover:bg-[#152a45] text-white text-sm font-bold shadow-md cursor-pointer">
+            Kaydı Tamamla
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: SERVİS KABUL & TESLİM FİŞİ YAZDIRMA -->
+  <div id="viewOrderModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div id="printArea" class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden">
+      <div class="px-6 py-4 bg-[#1e3a5f] text-white flex items-center justify-between">
+        <div>
+          <h3 id="viewModalTitle" class="font-bold text-lg">Teknik Servis & Dolum Fişi</h3>
+          <p id="viewModalSubtitle" class="text-xs text-sky-200"></p>
+        </div>
+        <div class="flex items-center gap-2 no-print">
+          <button onclick="window.print()" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="printer" class="w-4 h-4"></i>
+            <span>Fiş Yazdır</span>
+          </button>
+          <button onclick="closeViewOrderModal()" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+      <div id="viewModalBody" class="p-6 space-y-5 text-sm"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: TEK KAYIT SİLME ONAYI -->
+  <div id="deleteConfirmModal" class="fixed inset-0 z-50 hidden bg-black/60 items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 text-center space-y-4">
+      <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 mx-auto flex items-center justify-center">
+        <i data-lucide="trash-2" class="w-6 h-6"></i>
+      </div>
+      <h3 class="font-bold text-lg text-slate-900">Kaydı Silmek İstiyor Musunuz?</h3>
+      <p id="deleteConfirmText" class="text-sm text-slate-600"></p>
+      <div class="flex items-center justify-center gap-3 pt-2">
+        <button onclick="closeDeleteModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50 cursor-pointer">
+          Vazgeç
+        </button>
+        <button onclick="confirmDeleteOrder()" class="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold cursor-pointer">
+          Evet, Sil
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: TÜMÜNÜ TEMİZLEME ONAYI -->
+  <div id="clearAllModal" class="fixed inset-0 z-50 hidden bg-black/60 items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 text-center space-y-4">
+      <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 mx-auto flex items-center justify-center">
+        <i data-lucide="trash-2" class="w-6 h-6"></i>
+      </div>
+      <h3 class="font-bold text-lg text-slate-900">Tüm Servis Kayıtlarını Silmek İstiyor Musunuz?</h3>
+      <p class="text-sm text-slate-600">Tablodaki tüm yazıcı ve toner kayıtları kalıcı olarak silinecektir. (Perde uygulamanızdaki kayıtlar etkilenmez.)</p>
+      <div class="flex items-center justify-center gap-3 pt-2">
+        <button onclick="closeClearAllModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50 cursor-pointer">
+          Vazgeç
+        </button>
+        <button onclick="confirmClearAllOrders()" class="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold cursor-pointer">
+          Evet, Tümünü Temizle
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: BULUT SENKRONİZASYONU VE VERİ YEDEKLEME -->
+  <div id="cloudModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden">
+      <div class="px-6 py-4 bg-[#1e3a5f] text-white flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-base sm:text-lg">Kayıt Hafızası & Ortak Bulut Ayarı</h3>
+          <p class="text-xs text-sky-200">Yazıcı servis verileriniz ayrı klasörde güvenle saklanır</p>
+        </div>
+        <button onclick="closeCloudModal()" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-5 text-xs sm:text-sm text-slate-700">
+        <!-- Yedek İndir / Yükle -->
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+          <div class="font-bold text-slate-800">1. Hızlı Yedekleme (.json)</div>
+          <p class="text-xs text-slate-500">
+            Tüm servis ve dolum kayıtlarınızı yedek dosyası olarak indirebilir veya mevcut bir yedeği geri yükleyebilirsiniz.
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="downloadBackupJSON()" class="px-3.5 py-2 rounded-lg bg-[#1e3a5f] hover:bg-[#152a45] text-white text-xs font-semibold cursor-pointer">
+              Yedeği İndir (.json)
+            </button>
+            <label class="px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold cursor-pointer">
+              <span>Yedek Dosyası Yükle</span>
+              <input type="file" accept=".json" onchange="restoreBackupJSON(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Ortak Firebase Veritabanı -->
+        <div class="p-4 rounded-xl bg-sky-50/60 border border-sky-200 space-y-3">
+          <div class="font-bold text-[#1e3a5f]">2. Telefon & Bilgisayar Anlık Bulut Bağlantısı</div>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Mevcut Firebase veritabanınız otomatik bağlıdır. Veriler <code>/printer_service_orders</code> alanında tutulduğu için diğer işinizin kayıtlarıyla <strong>kesinlikle karışmaz</strong>.
+          </p>
+          <input
+            type="url"
+            id="firebaseDbUrlInput"
+            value="https://perde-takip-de5c8-default-rtdb.firebaseio.com"
+            placeholder="https://proje-adiniz-default-rtdb.firebaseio.com"
+            class="w-full px-3.5 py-2 rounded-lg border border-slate-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]"
+          />
+          <div class="flex justify-end gap-2">
+            <button onclick="saveCloudConfig()" class="px-4 py-2 rounded-lg bg-[#1e3a5f] hover:bg-[#152a45] text-white text-xs font-bold cursor-pointer">
+              Kaydet ve Bağlan
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- UYGULAMA MANTIĞI -->
+  <script>
+    // Servis ve Dolum Aşamaları
+    const SERVICE_STATUSES = [
+      { id: 'Teslim Alındı', label: 'Teslim Alındı', bg: 'bg-blue-100 text-blue-800 border-blue-200', dot: 'bg-blue-600' },
+      { id: 'Arıza Tespiti', label: 'Arıza Tespiti', bg: 'bg-amber-100 text-amber-800 border-amber-200', dot: 'bg-amber-500' },
+      { id: 'Tamir / Dolumda', label: 'Tamir / Dolumda', bg: 'bg-purple-100 text-purple-800 border-purple-200', dot: 'bg-purple-600' },
+      { id: 'Parça Bekliyor', label: 'Parça Bekliyor', bg: 'bg-orange-100 text-orange-800 border-orange-200', dot: 'bg-orange-500' },
+      { id: 'Hazır', label: 'Hazır', bg: 'bg-cyan-100 text-cyan-800 border-cyan-200', dot: 'bg-cyan-600' },
+      { id: 'Teslim Edildi', label: 'Teslim Edildi', bg: 'bg-emerald-100 text-emerald-800 border-emerald-200', dot: 'bg-emerald-600' }
+    ];
+
+    const SERVICE_TYPES = [
+      'Toner Dolumu',
+      'Kartuş Dolumu',
+      'Yazıcı Tamiri',
+      'Genel Bakım / Temizlik',
+      'Drum / Çip Değişimi',
+      'Muadil Toner Satışı',
+      'Orijinal Kartuş / Toner',
+      'Fuser / Paten Değişimi',
+      'Diğer İşlem'
+    ];
+
+    const PRINTER_BRANDS = [
+      'HP',
+      'Canon',
+      'Epson',
+      'Brother',
+      'Samsung',
+      'Xerox',
+      'Kyocera',
+      'Lexmark',
+      'Pantum',
+      'Ricoh',
+      'OKI',
+      'Diğer'
+    ];
+
+    // Perde uygulamasından tamamen bağımsız kayıt anahtarları ve Firebase yolu
+    const LOCAL_STORAGE_KEY = 'yazici_servis_crm_kalici_kayitlar_v1';
+    const CLOUD_URL_KEY = 'yazici_servis_crm_firebase_rtdb_url';
+    const DEFAULT_CLOUD_URL = 'https://perde-takip-de5c8-default-rtdb.firebaseio.com';
+    const CLOUD_NODE = 'printer_service_orders';
+
+    // Uygulama Durumu (State)
+    let orders = [];
+    let currentStatusFilter = 'Tümü';
+    let currentPage = 1;
+    let editingOrderId = null;
+    let deletingOrderId = null;
+    let currentItems = [];
+    let customCloudUrl = localStorage.getItem(CLOUD_URL_KEY) || DEFAULT_CLOUD_URL;
+
+    // HTML Güvenlik Kaçışı
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // 1. Cihazın Kalıcı Hafızasından (localStorage) Yükle & Kaydet
+    function loadFromLocalStorage() {
+      try {
+        const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            orders = parsed;
+          }
+        }
+      } catch (e) {
+        console.error('Local storage okuma hatası:', e);
+      }
+    }
+
+    function saveToLocalStorage() {
+      try {
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(orders));
+      } catch (e) {
+        console.error('Local storage kaydetme hatası:', e);
+      }
+    }
+
+    // 2. Firebase Realtime Database (REST API) Senkronizasyonu
+    async function fetchFromCustomCloud() {
+      if (!customCloudUrl) return;
+      const cleanUrl = customCloudUrl.replace(/\/$/, '');
+      try {
+        const res = await fetch(`${cleanUrl}/${CLOUD_NODE}.json`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && typeof data === 'object') {
+          const list = Object.keys(data).map((key) => ({
+            ...data[key],
+            id: key
+          }));
+          list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          orders = list;
+          saveToLocalStorage();
+          renderAll();
+        } else if (data === null) {
+          orders = [];
+          saveToLocalStorage();
+          renderAll();
+        }
+        updateCloudStatusIndicator(true);
+      } catch (err) {
+        console.warn('Bulut senkronizasyon uyarısı:', err);
+        updateCloudStatusIndicator(false);
+      }
+    }
+
+    async function pushOrderToCustomCloud(orderObj) {
+      if (!customCloudUrl) return;
+      const cleanUrl = customCloudUrl.replace(/\/$/, '');
+      try {
+        await fetch(`${cleanUrl}/${CLOUD_NODE}/${orderObj.id}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(orderObj)
+        });
+      } catch (err) {
+        console.warn('Buluta yazma hatası:', err);
+      }
+    }
+
+    async function deleteOrderFromCustomCloud(orderId) {
+      if (!customCloudUrl) return;
+      const cleanUrl = customCloudUrl.replace(/\/$/, '');
+      try {
+        await fetch(`${cleanUrl}/${CLOUD_NODE}/${orderId}.json`, {
+          method: 'DELETE'
+        });
+      } catch (err) {
+        console.warn('Buluttan silme hatası:', err);
+      }
+    }
+
+    async function clearAllFromCustomCloud() {
+      if (!customCloudUrl) return;
+      const cleanUrl = customCloudUrl.replace(/\/$/, '');
+      try {
+        await fetch(`${cleanUrl}/${CLOUD_NODE}.json`, {
+          method: 'DELETE'
+        });
+      } catch (err) {
+        console.warn('Bulut sıfırlama hatası:', err);
+      }
+    }
+
+    function updateCloudStatusIndicator(isCloudActive) {
+      const dot = document.getElementById('cloudDot');
+      const text = document.getElementById('cloudStatusText');
+      if (!dot || !text) return;
+      if (isCloudActive && customCloudUrl) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-300 animate-pulse';
+        text.textContent = 'Ortak Bulut Aktif';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-300';
+        text.textContent = 'Cihaz Hafızası Aktif';
+      }
+    }
+
+    // Bildirim Gösterimi
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const toastText = document.getElementById('toastText');
+      if (!toast || !toastText) return;
+      toastText.textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 3200);
+    }
+
+    // Yardımcı Formatlayıcılar
+    function formatDateTR(dateStr) {
+      if (!dateStr) return '-';
+      if (dateStr.includes('.')) return dateStr;
+      const parts = dateStr.split('-');
+      if (parts.length !== 3) return dateStr;
+      return `${parts[2]}.${parts[1]}.${parts[0]}`;
+    }
+
+    function formatCurrency(val) {
+      const num = Number(val) || 0;
+      return num.toLocaleString('tr-TR') + ' ₺';
+    }
+
+    function getStatusStyle(statusId) {
+      return (
+        SERVICE_STATUSES.find((s) => s.id === statusId) || {
+          id: statusId,
+          label: statusId,
+          bg: 'bg-slate-100 text-slate-700 border-slate-200',
+          dot: 'bg-slate-500'
+        }
+      );
+    }
+
+    // Cihaz / İşlem Özeti Üretici
+    function getOrderItemsSummary(order) {
+      if (!order.items || order.items.length === 0) return '-';
+      const first = order.items[0];
+      const mainText = `${first.brand || ''} ${first.model || ''}`.trim() || first.serviceType || 'İşlem';
+      const subText = first.serviceType || '';
+      const extraCount = order.items.length > 1 ? ` (+${order.items.length - 1} kalem)` : '';
+      return { mainText, subText, extraCount };
+    }
+
+    // Filtrelenmiş Kayıtları Getir (Müşteri, Telefon, Adres, Marka, Model veya İşlem araması)
+    function getFilteredOrders() {
+      const q = (document.getElementById('searchInput')?.value || '').toLowerCase().trim();
+      return orders.filter((order) => {
+        const itemsText = (order.items || [])
+          .map((it) => `${it.brand || ''} ${it.model || ''} ${it.serviceType || ''} ${it.note || ''}`)
+          .join(' ')
+          .toLowerCase();
+
+        const matchesSearch =
+          !q ||
+          (order.fullName && order.fullName.toLowerCase().includes(q)) ||
+          (order.phone && order.phone.toLowerCase().includes(q)) ||
+          (order.address && order.address.toLowerCase().includes(q)) ||
+          itemsText.includes(q);
+
+        const matchesStatus = currentStatusFilter === 'Tümü' || order.status === currentStatusFilter;
+        return matchesSearch && matchesStatus;
+      });
+    }
+
+    // Ana Render Fonksiyonu
+    function renderAll() {
+      renderStats();
+      renderStatusPills();
+      renderOrdersList();
+      if (window.lucide) {
+        window.lucide.createIcons();
+      }
+    }
+
+    function renderStats() {
+      const totalCustomers = orders.length;
+      const activeOrders = orders.filter((o) => o.status !== 'Teslim Edildi').length;
+      const totalRevenue = orders.reduce((acc, o) => acc + (Number(o.totalAmount) || 0), 0);
+      const totalCollected = orders.reduce((acc, o) => acc + (Number(o.depositAmount) || 0), 0);
+      const totalReceivable = orders.reduce((acc, o) => {
+        const t = Number(o.totalAmount) || 0;
+        const d = Number(o.depositAmount) || 0;
+        return acc + Math.max(0, t - d);
+      }, 0);
+
+      document.getElementById('statTotalCustomers').textContent = totalCustomers;
+      document.getElementById('statActiveOrders').textContent = activeOrders;
+      document.getElementById('statTotalRevenue').textContent = formatCurrency(totalRevenue);
+      document.getElementById('statTotalCollected').textContent = formatCurrency(totalCollected);
+      document.getElementById('statTotalReceivable').textContent = formatCurrency(totalReceivable);
+
+      const btnClearAll = document.getElementById('btnClearAll');
+      if (btnClearAll) {
+        if (orders.length > 0) {
+          btnClearAll.classList.remove('hidden');
+          btnClearAll.classList.add('flex');
+        } else {
+          btnClearAll.classList.add('hidden');
+          btnClearAll.classList.remove('flex');
+        }
+      }
+    }
+
+    function renderStatusPills() {
+      const container = document.getElementById('statusPillsContainer');
+      if (!container) return;
+
+      const allActive = currentStatusFilter === 'Tümü';
+      let html = `
+        <button onclick="setStatusFilter('Tümü')" class="px-3 py-1.5 rounded-full text-xs font-semibold transition shrink-0 cursor-pointer ${
+          allActive ? 'bg-[#1e3a5f] text-white shadow-xs' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
+        }">
+          Tümü (${orders.length})
+        </button>
+      `;
+
+      SERVICE_STATUSES.forEach((st) => {
+        const count = orders.filter((o) => o.status === st.id).length;
+        const active = currentStatusFilter === st.id;
+        html += `
+          <button onclick="setStatusFilter('${st.id}')" class="px-3 py-1.5 rounded-full text-xs font-semibold transition flex items-center gap-1.5 shrink-0 cursor-pointer ${
+            active ? 'bg-[#1e3a5f] text-white shadow-xs' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
+          }">
+            <span class="w-2 h-2 rounded-full ${active ? 'bg-white' : st.dot}"></span>
+            <span>${st.label}</span>
+            <span class="text-[11px] ${active ? 'text-sky-200' : 'text-slate-400'}">(${count})</span>
+          </button>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function renderOrdersList() {
+      const filtered = getFilteredOrders();
+      const itemsPerPage = Number(document.getElementById('itemsPerPageSelect')?.value || 10);
+      const totalPages = Math.max(1, Math.ceil(filtered.length / itemsPerPage));
+      if (currentPage > totalPages) currentPage = totalPages;
+
+      const start = (currentPage - 1) * itemsPerPage;
+      const paginated = filtered.slice(start, start + itemsPerPage);
+
+      const tbody = document.getElementById('desktopTableBody');
+      const mobileContainer = document.getElementById('mobileCardsContainer');
+
+      if (paginated.length === 0) {
+        const emptyHtml = `
+          <div class="py-12 px-4 text-center max-w-md mx-auto space-y-3">
+            <p class="text-slate-700 font-semibold text-base">
+              ${orders.length === 0 ? 'Henüz kayıtlı yazıcı tamiri veya toner dolumu bulunmuyor.' : 'Aradığınız kriterlere uygun servis kaydı bulunamadı.'}
+            </p>
+            <p class="text-xs text-slate-500">
+              ${orders.length === 0 ? '"+ Yeni Kayıt Ekle" butonuna tıklayarak ilk müşteri cihazını veya toner dolumunu hemen ekleyebilirsiniz.' : 'Arama metnini veya durum filtresini değiştirin.'}
+            </p>
+            ${
+              orders.length === 0
+                ? `<button onclick="openNewOrderModal()" class="mt-2 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#1e3a5f] hover:bg-[#152a45] text-white text-xs font-bold shadow-xs cursor-pointer">+ İlk Servis Kaydını Ekle</button>`
+                : ''
+            }
+          </div>
+        `;
+        tbody.innerHTML = `<tr><td colspan="7">${emptyHtml}</td></tr>`;
+        mobileContainer.innerHTML = emptyHtml;
+      } else {
+        tbody.innerHTML = paginated
+          .map((order) => {
+            const stStyle = getStatusStyle(order.status);
+            const total = Number(order.totalAmount) || 0;
+            const dep = Number(order.depositAmount) || 0;
+            const rem = Math.max(0, total - dep);
+            const summary = getOrderItemsSummary(order);
+
+            const statusOptions = SERVICE_STATUSES.map(
+              (s) => `<option value="${s.id}" ${order.status === s.id ? 'selected' : ''} class="bg-white text-slate-800">${s.label}</option>`
+            ).join('');
+
+            return `
+              <tr class="hover:bg-slate-50/90 transition">
+                <td class="py-3.5 px-4 font-medium text-slate-900">
+                  <div class="font-semibold">${escapeHtml(order.fullName) || '-'}</div>
+                  ${order.address ? `<div class="text-[11px] text-slate-500 truncate max-w-[200px]" title="${escapeHtml(order.address)}">${escapeHtml(order.address)}</div>` : ''}
+                </td>
+                <td class="py-3.5 px-4 text-slate-700 whitespace-nowrap">${escapeHtml(order.phone) || '-'}</td>
+                <td class="py-3.5 px-4 text-slate-700">
+                  ${
+                    typeof summary === 'object'
+                      ? `<div class="font-semibold text-slate-800 text-xs">${escapeHtml(summary.mainText)}<span class="text-[#1e3a5f] font-bold">${escapeHtml(summary.extraCount)}</span></div>
+                         <div class="text-[11px] text-slate-500">${escapeHtml(summary.subText)}</div>`
+                      : '-'
+                  }
+                </td>
+                <td class="py-3.5 px-4 text-slate-700 whitespace-nowrap text-xs">
+                  <div><span class="text-slate-400">Giriş:</span> ${formatDateTR(order.orderDate)}</div>
+                  <div><span class="text-slate-400">Teslim:</span> ${formatDateTR(order.deliveryDate)}</div>
+                </td>
+                <td class="py-3.5 px-4 whitespace-nowrap">
+                  <select onchange="quickStatusChange('${order.id}', this.value)" class="px-3 py-1 rounded-full text-xs font-semibold border cursor-pointer focus:outline-none ${stStyle.bg}">
+                    ${statusOptions}
+                  </select>
+                </td>
+                <td class="py-3.5 px-4 whitespace-nowrap">
+                  ${
+                    total > 0 || dep > 0
+                      ? `<div class="text-xs space-y-0.5">
+                          <div class="font-semibold text-slate-800">Top: ${formatCurrency(total)}</div>
+                          <div class="text-emerald-700 font-medium">Alınan: ${formatCurrency(dep)}</div>
+                          <div class="font-bold ${rem > 0 ? 'text-rose-600' : 'text-emerald-600'}">${rem > 0 ? 'Kalan: ' + formatCurrency(rem) : 'Tamamı Ödendi'}</div>
+                        </div>`
+                      : '<span class="text-xs text-slate-400">-</span>'
+                  }
+                </td>
+                <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                  <div class="inline-flex items-center gap-1">
+                    <button onclick="openWhatsApp('${order.id}')" title="WhatsApp ile Bilgilendir" class="p-1.5 rounded-lg text-emerald-600 hover:bg-emerald-50 cursor-pointer">
+                      <i data-lucide="message-circle" class="w-4 h-4"></i>
+                    </button>
+                    <button onclick="openViewOrderModal('${order.id}')" title="Servis Fişi & Detay" class="p-1.5 rounded-lg text-slate-600 hover:bg-slate-100 cursor-pointer">
+                      <i data-lucide="eye" class="w-4 h-4"></i>
+                    </button>
+                    <button onclick="openEditOrderModal('${order.id}')" title="Düzenle" class="p-1.5 rounded-lg text-blue-600 hover:bg-blue-50 cursor-pointer">
+                      <i data-lucide="edit-3" class="w-4 h-4"></i>
+                    </button>
+                    <button onclick="openDeleteModal('${order.id}')" title="Sil" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 cursor-pointer">
+                      <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            `;
+          })
+          .join('');
+
+        mobileContainer.innerHTML = paginated
+          .map((order) => {
+            const stStyle = getStatusStyle(order.status);
+            const total = Number(order.totalAmount) || 0;
+            const dep = Number(order.depositAmount) || 0;
+            const rem = Math.max(0, total - dep);
+            const summary = getOrderItemsSummary(order);
+            const statusOptions = SERVICE_STATUSES.map(
+              (s) => `<option value="${s.id}" ${order.status === s.id ? 'selected' : ''} class="bg-white text-slate-800">${s.label}</option>`
+            ).join('');
+
+            return `
+              <div class="p-4 space-y-3 bg-white">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <h3 class="font-bold text-slate-900 text-base">${escapeHtml(order.fullName) || '-'}</h3>
+                    <a href="tel:${escapeHtml(order.phone)}" class="text-xs text-[#1e3a5f] font-semibold flex items-center gap-1 mt-0.5">
+                      ${escapeHtml(order.phone) || '-'}
+                    </a>
+                  </div>
+                  <select onchange="quickStatusChange('${order.id}', this.value)" class="px-2.5 py-1 rounded-full text-xs font-semibold border ${stStyle.bg}">
+                    ${statusOptions}
+                  </select>
+                </div>
+
+                ${
+                  typeof summary === 'object'
+                    ? `<div class="text-xs bg-sky-50/70 border border-sky-100 rounded-lg px-3 py-2">
+                        <span class="font-bold text-[#1e3a5f]">${escapeHtml(summary.mainText)}${escapeHtml(summary.extraCount)}</span>
+                        <span class="text-slate-600 block">${escapeHtml(summary.subText)}</span>
+                      </div>`
+                    : ''
+                }
+
+                <div class="grid grid-cols-2 gap-2 text-xs bg-slate-50 p-2.5 rounded-lg border border-slate-100">
+                  <div>
+                    <span class="text-slate-400 block">Giriş Tarihi:</span>
+                    <span class="font-medium text-slate-700">${formatDateTR(order.orderDate)}</span>
+                  </div>
+                  <div>
+                    <span class="text-slate-400 block">Teslim Tarihi:</span>
+                    <span class="font-medium text-slate-700">${formatDateTR(order.deliveryDate)}</span>
+                  </div>
+                  <div>
+                    <span class="text-slate-400 block">Toplam / Alınan:</span>
+                    <span class="font-semibold text-slate-800">${formatCurrency(total)} / <span class="text-emerald-700">${formatCurrency(dep)}</span></span>
+                  </div>
+                  <div>
+                    <span class="text-slate-400 block">Kalan Bakiye:</span>
+                    <span class="font-bold ${rem > 0 ? 'text-rose-600' : 'text-emerald-600'}">${rem > 0 ? formatCurrency(rem) : 'Ödendi'}</span>
+                  </div>
+                </div>
+
+                <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+                  <div class="flex items-center gap-1.5">
+                    <button onclick="openWhatsApp('${order.id}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-semibold">WhatsApp</button>
+                    <button onclick="openViewOrderModal('${order.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">Servis Fişi (${order.items?.length || 0})</button>
+                  </div>
+                  <div class="flex items-center gap-1">
+                    <button onclick="openEditOrderModal('${order.id}')" class="p-1.5 rounded-lg text-blue-600 hover:bg-blue-50"><i data-lucide="edit-3" class="w-4 h-4"></i></button>
+                    <button onclick="openDeleteModal('${order.id}')" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                  </div>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      // Alt Sayfalama
+      const countText = document.getElementById('paginationCountText');
+      if (filtered.length > 0) {
+        countText.textContent = `${start + 1}-${Math.min(start + itemsPerPage, filtered.length)} / ${filtered.length} kayıt`;
+      } else {
+        countText.textContent = '0 kayıt';
+      }
+
+      const controls = document.getElementById('paginationControls');
+      if (totalPages > 1) {
+        controls.innerHTML = `
+          <button onclick="changePage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''} class="px-2.5 py-1 rounded border border-slate-300 bg-white disabled:opacity-40 cursor-pointer">Önceki</button>
+          <span class="px-2 font-semibold">Sayfa ${currentPage} / ${totalPages}</span>
+          <button onclick="changePage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''} class="px-2.5 py-1 rounded border border-slate-300 bg-white disabled:opacity-40 cursor-pointer">Sonraki</button>
+        `;
+      } else {
+        controls.innerHTML = '';
+      }
+    }
+
+    // Cihaz / Toner İşlem Satırlarını Render Et
+    function renderServiceItemsForm() {
+      const container = document.getElementById('serviceItemsContainer');
+      if (!container) return;
+
+      container.innerHTML = currentItems
+        .map((item, idx) => {
+          const typeOpts = SERVICE_TYPES.map((t) => `<option value="${t}" ${item.serviceType === t ? 'selected' : ''}>${t}</option>`).join('');
+          const brandOpts = PRINTER_BRANDS.map((b) => `<option value="${b}" ${item.brand === b ? 'selected' : ''}>${b}</option>`).join('');
+
+          return `
+            <div class="grid grid-cols-2 sm:grid-cols-12 gap-2 bg-white p-3 rounded-xl border border-slate-200 items-end">
+              <div class="col-span-1 sm:col-span-3">
+                <label class="block text-[11px] font-semibold text-slate-500 mb-1">İşlem Türü</label>
+                <select onchange="updateServiceItem(${idx}, 'serviceType', this.value)" class="w-full px-2 py-1.5 rounded border border-slate-300 text-xs">${typeOpts}</select>
+              </div>
+              <div class="col-span-1 sm:col-span-2">
+                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Marka</label>
+                <select onchange="updateServiceItem(${idx}, 'brand', this.value)" class="w-full px-2 py-1.5 rounded border border-slate-300 text-xs">${brandOpts}</select>
+              </div>
+              <div class="col-span-2 sm:col-span-2">
+                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Model / Kartuş Kodu</label>
+                <input type="text" placeholder="Örn: 85A / L3151" value="${escapeHtml(item.model || '')}" oninput="updateServiceItem(${idx}, 'model', this.value)" class="w-full px-2 py-1.5 rounded border border-slate-300 text-xs" />
+              </div>
+              <div class="col-span-1 sm:col-span-1">
+                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Adet</label>
+                <input type="number" min="1" value="${item.quantity || 1}" oninput="updateServiceItem(${idx}, 'quantity', this.value)" class="w-full px-2 py-1.5 rounded border border-slate-300 text-xs" />
+              </div>
+              <div class="col-span-1 sm:col-span-2">
+                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Tutar (₺)</label>
+                <input type="number" placeholder="0" value="${item.price || ''}" oninput="updateServiceItem(${idx}, 'price', this.value)" class="w-full px-2 py-1.5 rounded border border-slate-300 text-xs" />
+              </div>
+              <div class="col-span-2 sm:col-span-2 flex items-center gap-1">
+                <div class="flex-1">
+                  <label class="block text-[11px] font-semibold text-slate-500 mb-1">Arıza / Not</label>
+                  <input type="text" placeholder="Çip değişimi vb." value="${escapeHtml(item.note || '')}" oninput="updateServiceItem(${idx}, 'note', this.value)" class="w-full px-2 py-1.5 rounded border border-slate-300 text-xs" />
+                </div>
+                ${
+                  currentItems.length > 1
+                    ? `<button type="button" onclick="removeServiceItemRow(${idx})" class="p-1.5 text-rose-500 hover:bg-rose-50 rounded mt-4 cursor-pointer" title="Satırı Sil">✕</button>`
+                    : ''
+                }
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    // Etkileşim Fonksiyonları
+    function handleFilterChange() {
+      currentPage = 1;
+      renderAll();
+    }
+
+    function handleStatusDropdownChange(val) {
+      currentStatusFilter = val;
+      currentPage = 1;
+      renderAll();
+    }
+
+    function setStatusFilter(val) {
+      currentStatusFilter = val;
+      const select = document.getElementById('statusSelect');
+      if (select) select.value = val;
+      currentPage = 1;
+      renderAll();
+    }
+
+    function changePage(p) {
+      currentPage = p;
+      renderOrdersList();
+    }
+
+    function openNewOrderModal() {
+      editingOrderId = null;
+      document.getElementById('formModalTitle').textContent = 'Yeni Yazıcı Servis / Toner Dolum Kaydı';
+      document.getElementById('btnSubmitOrder').textContent = 'Kaydı Tamamla';
+      document.getElementById('fieldFullName').value = '';
+      document.getElementById('fieldPhone').value = '';
+      document.getElementById('fieldStatus').value = 'Teslim Alındı';
+      document.getElementById('fieldOrderDate').value = new Date().toISOString().split('T')[0];
+      document.getElementById('fieldDeliveryDate').value = '';
+      document.getElementById('fieldAddress').value = '';
+      document.getElementById('fieldTotalAmount').value = '';
+      document.getElementById('fieldDepositAmount').value = '';
+      document.getElementById('fieldNotes').value = '';
+      currentItems = [{ serviceType: 'Toner Dolumu', brand: 'HP', model: '', quantity: 1, price: '', note: '' }];
+      renderServiceItemsForm();
+      updateRemainingDisplay();
+      const modal = document.getElementById('orderFormModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function openEditOrderModal(id) {
+      const ord = orders.find((o) => o.id === id);
+      if (!ord) return;
+      editingOrderId = id;
+      document.getElementById('formModalTitle').textContent = 'Servis & Dolum Kaydını Düzenle';
+      document.getElementById('btnSubmitOrder').textContent = 'Değişiklikleri Kaydet';
+      document.getElementById('fieldFullName').value = ord.fullName || '';
+      document.getElementById('fieldPhone').value = ord.phone || '';
+      document.getElementById('fieldStatus').value = ord.status || 'Teslim Alındı';
+      document.getElementById('fieldOrderDate').value = ord.orderDate || '';
+      document.getElementById('fieldDeliveryDate').value = ord.deliveryDate || '';
+      document.getElementById('fieldAddress').value = ord.address || '';
+      document.getElementById('fieldTotalAmount').value = ord.totalAmount || '';
+      document.getElementById('fieldDepositAmount').value = ord.depositAmount || '';
+      document.getElementById('fieldNotes').value = ord.notes || '';
+      currentItems =
+        ord.items && ord.items.length > 0
+          ? JSON.parse(JSON.stringify(ord.items))
+          : [{ serviceType: 'Toner Dolumu', brand: 'HP', model: '', quantity: 1, price: '', note: '' }];
+      renderServiceItemsForm();
+      updateRemainingDisplay();
+      const modal = document.getElementById('orderFormModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeOrderFormModal() {
+      const modal = document.getElementById('orderFormModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function addServiceItemRow() {
+      currentItems.push({ serviceType: 'Toner Dolumu', brand: 'HP', model: '', quantity: 1, price: '', note: '' });
+      renderServiceItemsForm();
+    }
+
+    function removeServiceItemRow(idx) {
+      currentItems.splice(idx, 1);
+      recalcTotalFromItems();
+      renderServiceItemsForm();
+    }
+
+    function recalcTotalFromItems() {
+      const sum = currentItems.reduce((acc, it) => acc + (Number(it.price) || 0), 0);
+      if (sum > 0) {
+        document.getElementById('fieldTotalAmount').value = sum;
+        updateRemainingDisplay();
+      }
+    }
+
+    function updateServiceItem(idx, field, val) {
+      currentItems[idx][field] = val;
+      if (field === 'price') {
+        recalcTotalFromItems();
+      }
+    }
+
+    function updateRemainingDisplay() {
+      const tot = Number(document.getElementById('fieldTotalAmount').value) || 0;
+      const dep = Number(document.getElementById('fieldDepositAmount').value) || 0;
+      const rem = Math.max(0, tot - dep);
+      document.getElementById('fieldRemainingDisplay').textContent = formatCurrency(rem);
+    }
+
+    async function handleSaveOrder(e) {
+      e.preventDefault();
+      const payload = {
+        id: editingOrderId || 'srv_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7),
+        fullName: document.getElementById('fieldFullName').value.trim(),
+        phone: document.getElementById('fieldPhone').value.trim(),
+        status: document.getElementById('fieldStatus').value,
+        orderDate: document.getElementById('fieldOrderDate').value,
+        deliveryDate: document.getElementById('fieldDeliveryDate').value,
+        address: document.getElementById('fieldAddress').value.trim(),
+        totalAmount: Number(document.getElementById('fieldTotalAmount').value) || 0,
+        depositAmount: Number(document.getElementById('fieldDepositAmount').value) || 0,
+        notes: document.getElementById('fieldNotes').value.trim(),
+        items: currentItems,
+        updatedAt: Date.now()
+      };
+
+      if (editingOrderId) {
+        const idx = orders.findIndex((o) => o.id === editingOrderId);
+        if (idx > -1) {
+          payload.createdAt = orders[idx].createdAt || Date.now();
+          orders[idx] = payload;
+        }
+      } else {
+        payload.createdAt = Date.now();
+        orders.unshift(payload);
+      }
+
+      saveToLocalStorage();
+      closeOrderFormModal();
+      renderAll();
+      showToast(editingOrderId ? 'Servis kaydı güncellendi.' : 'Yeni servis/dolum kaydı oluşturuldu.');
+
+      await pushOrderToCustomCloud(payload);
+    }
+
+    async function quickStatusChange(id, newStatus) {
+      const idx = orders.findIndex((o) => o.id === id);
+      if (idx === -1) return;
+      orders[idx].status = newStatus;
+      orders[idx].updatedAt = Date.now();
+      saveToLocalStorage();
+      renderAll();
+      showToast(`İşlem durumu "${newStatus}" olarak güncellendi.`);
+      await pushOrderToCustomCloud(orders[idx]);
+    }
+
+    function openViewOrderModal(id) {
+      const ord = orders.find((o) => o.id === id);
+      if (!ord) return;
+      document.getElementById('viewModalTitle').textContent = `${ord.fullName} — Servis & Dolum Fişi`;
+      document.getElementById('viewModalSubtitle').textContent = `Güncel Durum: ${ord.status}`;
+
+      const total = Number(ord.totalAmount) || 0;
+      const dep = Number(ord.depositAmount) || 0;
+      const rem = Math.max(0, total - dep);
+
+      const itemsRows =
+        ord.items && ord.items.length > 0
+          ? ord.items
+              .map(
+                (it) => `
+              <tr>
+                <td class="p-2.5 font-semibold">${escapeHtml(it.serviceType) || '-'}</td>
+                <td class="p-2.5 font-bold text-[#1e3a5f]">${escapeHtml(it.brand || '')} ${escapeHtml(it.model || '-')}</td>
+                <td class="p-2.5 text-center">${escapeHtml(it.quantity || 1)}</td>
+                <td class="p-2.5 text-slate-600">${escapeHtml(it.note) || '-'}</td>
+                <td class="p-2.5 text-right font-semibold">${it.price ? formatCurrency(it.price) : '-'}</td>
+              </tr>`
+              )
+              .join('')
+          : `<tr><td colspan="5" class="p-3 text-center text-slate-400">İşlem detayı girilmemiş.</td></tr>`;
+
+      document.getElementById('viewModalBody').innerHTML = `
+        <div class="grid grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
+          <div>
+            <span class="text-xs text-slate-400 block">Müşteri Telefonu</span>
+            <span class="font-bold text-slate-800">${escapeHtml(ord.phone) || '-'}</span>
+          </div>
+          <div>
+            <span class="text-xs text-slate-400 block">Giriş / Teslim Tarihi</span>
+            <span class="font-semibold text-slate-800">${formatDateTR(ord.orderDate)} ➔ ${formatDateTR(ord.deliveryDate)}</span>
+          </div>
+          ${
+            ord.address
+              ? `<div class="col-span-2">
+                  <span class="text-xs text-slate-400 block">Firma / Adres</span>
+                  <span class="font-medium text-slate-800">${escapeHtml(ord.address)}</span>
+                </div>`
+              : ''
+          }
+        </div>
+
+        <div>
+          <h4 class="font-bold text-slate-800 mb-2">Yapılan İşlemler ve Cihaz / Toner Listesi</h4>
+          <div class="border border-slate-200 rounded-xl overflow-hidden">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-100 text-slate-700">
+                <tr>
+                  <th class="p-2.5">İşlem Türü</th>
+                  <th class="p-2.5">Marka / Model</th>
+                  <th class="p-2.5 text-center">Adet</th>
+                  <th class="p-2.5">Arıza / Not</th>
+                  <th class="p-2.5 text-right">Tutar</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">${itemsRows}</tbody>
+            </table>
+          </div>
+        </div>
+
+        ${
+          ord.notes
+            ? `<div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs">
+                <span class="font-bold block mb-0.5">Teknisyen Notu / Aksesuarlar:</span>${escapeHtml(ord.notes)}
+              </div>`
+            : ''
+        }
+
+        <div class="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-slate-200">
+          <div class="space-y-0.5">
+            <div class="text-xs text-slate-500">Toplam Tutar: <strong class="text-slate-800">${formatCurrency(total)}</strong></div>
+            <div class="text-xs text-slate-500">Alınan Ödeme: <strong class="text-emerald-600">${formatCurrency(dep)}</strong></div>
+            <div class="text-sm font-bold text-rose-600">Kalan Bakiye: ${formatCurrency(rem)}</div>
+          </div>
+          <div class="flex items-center gap-2 no-print">
+            <button onclick="openWhatsApp('${ord.id}')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">WhatsApp Bilgi Gönder</button>
+            <button onclick="closeViewOrderModal(); openEditOrderModal('${ord.id}');" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer">Düzenle</button>
+          </div>
+        </div>
+      `;
+
+      const modal = document.getElementById('viewOrderModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeViewOrderModal() {
+      const modal = document.getElementById('viewOrderModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function openDeleteModal(id) {
+      const ord = orders.find((o) => o.id === id);
+      if (!ord) return;
+      deletingOrderId = id;
+      document.getElementById('deleteConfirmText').innerHTML = `<strong>${escapeHtml(ord.fullName)}</strong> adlı müşterinin servis kaydı kalıcı olarak silinecektir.`;
+      const modal = document.getElementById('deleteConfirmModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeDeleteModal() {
+      deletingOrderId = null;
+      const modal = document.getElementById('deleteConfirmModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function confirmDeleteOrder() {
+      if (!deletingOrderId) return;
+      const idToRemove = deletingOrderId;
+      orders = orders.filter((o) => o.id !== idToRemove);
+      saveToLocalStorage();
+      closeDeleteModal();
+      renderAll();
+      showToast('Servis kaydı silindi.');
+      await deleteOrderFromCustomCloud(idToRemove);
+    }
+
+    function openClearAllModal() {
+      const modal = document.getElementById('clearAllModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeClearAllModal() {
+      const modal = document.getElementById('clearAllModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function confirmClearAllOrders() {
+      orders = [];
+      saveToLocalStorage();
+      closeClearAllModal();
+      renderAll();
+      showToast('Tüm servis kayıtları temizlendi.');
+      await clearAllFromCustomCloud();
+    }
+
+    function openWhatsApp(id) {
+      const ord = orders.find((o) => o.id === id);
+      if (!ord) return;
+      const cleanPhone = (ord.phone || '').replace(/\D/g, '');
+      const formattedPhone = cleanPhone.startsWith('0')
+        ? '9' + cleanPhone
+        : cleanPhone.startsWith('90')
+        ? cleanPhone
+        : '90' + cleanPhone;
+
+      const summary = getOrderItemsSummary(ord);
+      const deviceInfo = typeof summary === 'object' ? `${summary.mainText} (${summary.subText})` : '';
+      const rem = Math.max(0, (Number(ord.totalAmount) || 0) - (Number(ord.depositAmount) || 0));
+
+      const msg = `Merhaba Sayın *${ord.fullName}*,\n\n${
+        deviceInfo ? `Cihaz / İşlem: *${deviceInfo}*\n` : ''
+      }Servis / Dolum kaydınızın güncel durumu: *${ord.status}*.\n${
+        ord.deliveryDate ? `Teslim Tarihi: *${formatDateTR(ord.deliveryDate)}*\n` : ''
+      }${rem > 0 ? `Kalan Tutar: *${formatCurrency(rem)}*\n` : ''}\nBizi tercih ettiğiniz için teşekkür ederiz.`;
+
+      window.open(`https://wa.me/${formattedPhone}?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    function exportToCSV() {
+      const filtered = getFilteredOrders();
+      if (filtered.length === 0) return;
+      const headers = ['Müşteri / Firma', 'Telefon', 'Cihaz / İşlem Detayı', 'Giriş Tarihi', 'Teslim Tarihi', 'Durum', 'Toplam Tutar', 'Alınan Para', 'Kalan Bakiye', 'Adres', 'Notlar'];
+      const rows = filtered.map((o) => {
+        const total = Number(o.totalAmount) || 0;
+        const dep = Number(o.depositAmount) || 0;
+        const rem = Math.max(0, total - dep);
+        const itemsDesc = (o.items || [])
+          .map((it) => `${it.serviceType} - ${it.brand} ${it.model} (${it.quantity || 1} Ad.)`)
+          .join(' | ');
+        return [
+          `"${(o.fullName || '').replace(/"/g, '""')}"`,
+          `"${o.phone || ''}"`,
+          `"${itemsDesc.replace(/"/g, '""')}"`,
+          `"${formatDateTR(o.orderDate)}"`,
+          `"${formatDateTR(o.deliveryDate)}"`,
+          `"${o.status || ''}"`,
+          total,
+          dep,
+          rem,
+          `"${(o.address || '').replace(/"/g, '""')}"`,
+          `"${(o.notes || '').replace(/"/g, '""')}"`
+        ].join(';');
+      });
+
+      const csvContent = '\uFEFF' + [headers.join(';'), ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `Yazici_Servis_Listesi_${new Date().toISOString().slice(0, 10)}.csv`;
+      link.click();
+      showToast('Excel (CSV) dosyası indirildi.');
+    }
+
+    // Bulut & Yedekleme Modalı Fonksiyonları
+    function openCloudModal() {
+      const input = document.getElementById('firebaseDbUrlInput');
+      if (input) input.value = customCloudUrl || DEFAULT_CLOUD_URL;
+      const modal = document.getElementById('cloudModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeCloudModal() {
+      const modal = document.getElementById('cloudModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function saveCloudConfig() {
+      const input = document.getElementById('firebaseDbUrlInput');
+      const val = (input?.value || '').trim();
+      customCloudUrl = val;
+      if (val) {
+        localStorage.setItem(CLOUD_URL_KEY, val);
+        await fetchFromCustomCloud();
+        for (const o of orders) {
+          await pushOrderToCustomCloud(o);
+        }
+        showToast('Ortak Bulut bağlantısı kaydedildi ve senkronize edildi.');
+      } else {
+        localStorage.removeItem(CLOUD_URL_KEY);
+        updateCloudStatusIndicator(false);
+        showToast('Cihaz hafızası moduna geçildi.');
+      }
+      closeCloudModal();
+    }
+
+    function downloadBackupJSON() {
+      const blob = new Blob([JSON.stringify(orders, null, 2)], { type: 'application/json' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `yazici_servis_yedek_${new Date().toISOString().slice(0, 10)}.json`;
+      link.click();
+      showToast('Yedek dosyası indirildi.');
+    }
+
+    function restoreBackupJSON(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (Array.isArray(parsed)) {
+            orders = parsed;
+            saveToLocalStorage();
+            renderAll();
+            for (const o of orders) {
+              await pushOrderToCustomCloud(o);
+            }
+            closeCloudModal();
+            showToast('Yedek başarıyla yüklendi.');
+          }
+        } catch (err) {
+          showToast('Geçersiz yedek dosyası.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // Ekran Kilitleme / Giriş
+    function lockScreen() {
+      document.getElementById('appScreen').classList.add('hidden');
+      const login = document.getElementById('loginScreen');
+      login.classList.remove('hidden');
+      login.classList.add('flex');
+    }
+
+    document.getElementById('loginForm')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim();
+      const pass = document.getElementById('loginPassword').value.trim();
+      if (!email || !pass) {
+        document.getElementById('loginError').classList.remove('hidden');
+        return;
+      }
+      document.getElementById('loginError').classList.add('hidden');
+      const login = document.getElementById('loginScreen');
+      login.classList.add('hidden');
+      login.classList.remove('flex');
+      document.getElementById('appScreen').classList.remove('hidden');
+      showToast('Giriş başarılı.');
+    });
+
+    // Başlangıçta Çalıştır
+    loadFromLocalStorage();
+    renderAll();
+    fetchFromCustomCloud();
+    setInterval(fetchFromCustomCloud, 8000);
+  </script>
+</body>
+</html>
