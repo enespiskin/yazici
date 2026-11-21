@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Yazıcı Servis" />
-  <title>Yazıcı Tamir & Toner Dolum Takip Sistemi</title>
+  <title>Yazıcı, Toner & Bilgisayar Servis Takip Sistemi</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter -->
@@ -125,10 +125,10 @@
           </div>
           <div>
             <h1 class="font-bold text-base sm:text-lg leading-tight">
-              Yazıcı Tamir & Toner Dolum
+              Yazıcı, Toner & Bilgisayar Servis
             </h1>
             <p class="text-xs text-sky-200 hidden sm:block">
-              Teknik Servis, Dolum, Parça ve Tahsilat Takip Sistemi
+              Çarşı & Karataş Şubeleri — Teknik Servis, Dolum ve Tahsilat Takibi
             </p>
           </div>
         </div>
@@ -166,6 +166,37 @@
 
     <!-- ANA İÇERİK -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+      <!-- ŞUBE SEÇİM SEKMELERİ (TÜM ŞUBELER / ÇARŞI / KARATAŞ) -->
+      <div class="bg-white p-2 rounded-2xl border border-slate-200/90 shadow-sm flex flex-wrap sm:flex-nowrap items-center gap-2">
+        <button
+          id="tabBranchAll"
+          onclick="setBranchFilter('Tümü')"
+          class="flex-1 min-w-[120px] py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition cursor-pointer bg-[#1e3a5f] text-white shadow-sm"
+        >
+          <i data-lucide="layers" class="w-4 h-4"></i>
+          <span>Tüm Şubeler</span>
+          <span id="countBranchAll" class="px-2 py-0.5 rounded-full text-[11px] bg-white/20">0</span>
+        </button>
+        <button
+          id="tabBranchCarsi"
+          onclick="setBranchFilter('Çarşı Şube')"
+          class="flex-1 min-w-[120px] py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition cursor-pointer text-slate-600 hover:bg-slate-100"
+        >
+          <i data-lucide="store" class="w-4 h-4"></i>
+          <span>Çarşı Şube</span>
+          <span id="countBranchCarsi" class="px-2 py-0.5 rounded-full text-[11px] bg-slate-200 text-slate-700">0</span>
+        </button>
+        <button
+          id="tabBranchKaratas"
+          onclick="setBranchFilter('Karataş Şube')"
+          class="flex-1 min-w-[120px] py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition cursor-pointer text-slate-600 hover:bg-slate-100"
+        >
+          <i data-lucide="monitor-smartphone" class="w-4 h-4"></i>
+          <span>Karataş Şube</span>
+          <span id="countBranchKaratas" class="px-2 py-0.5 rounded-full text-[11px] bg-slate-200 text-slate-700">0</span>
+        </button>
+      </div>
+
       <!-- ÖZET KARTLARI (5 KART) -->
       <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
         <!-- 1. Toplam Servis Kaydı -->
@@ -276,7 +307,7 @@
                   type="text"
                   id="searchInput"
                   oninput="handleFilterChange()"
-                  placeholder="Müşteri, telefon, model veya barkod no..."
+                  placeholder="Müşteri, telefon, yazıcı/PC model veya barkod..."
                   class="w-full pl-10 pr-28 py-2.5 bg-white rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]"
                 />
                 <button
@@ -383,6 +414,13 @@
         <!-- Müşteri ve Tarih Bilgileri -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Şube (Dükkan) *</label>
+            <select id="fieldBranch" class="w-full px-3.5 py-2 rounded-lg border-2 border-[#1e3a5f]/30 bg-sky-50/40 text-sm font-bold text-[#1e3a5f] focus:ring-2 focus:ring-[#1e3a5f] focus:outline-none">
+              <option value="Çarşı Şube">Çarşı Şube</option>
+              <option value="Karataş Şube">Karataş Şube</option>
+            </select>
+          </div>
+          <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Müşteri Adı / Firma *</label>
             <input type="text" id="fieldFullName" required placeholder="Örn: Yılmaz Muhasebe / Ahmet Bey" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-[#1e3a5f] focus:outline-none" />
           </div>
@@ -409,18 +447,18 @@
             <label class="block text-xs font-bold text-slate-700 mb-1">Planlanan Teslim Tarihi</label>
             <input type="date" id="fieldDeliveryDate" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-[#1e3a5f] focus:outline-none" />
           </div>
-          <div>
+          <div class="sm:col-span-2 lg:col-span-3">
             <label class="block text-xs font-bold text-slate-700 mb-1">Adres / Konum (Opsiyonel)</label>
             <input type="text" id="fieldAddress" placeholder="Firma adresi veya teslim alınacak yer" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-[#1e3a5f] focus:outline-none" />
           </div>
         </div>
 
-        <!-- Cihaz, Kartuş ve Toner İşlem Kalemleri -->
+        <!-- Cihaz, Bilgisayar, Kartuş ve Toner İşlem Kalemleri -->
         <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/70 space-y-3">
           <div class="flex items-center justify-between">
             <h4 class="text-sm font-bold text-[#1e3a5f] flex items-center gap-1.5">
               <i data-lucide="wrench" class="w-4 h-4"></i>
-              <span>Yazıcı / Kartuş / Toner İşlem Kalemleri</span>
+              <span>Yazıcı / Bilgisayar / Toner İşlem Kalemleri</span>
             </h4>
             <button type="button" onclick="addServiceItemRow()" class="px-3 py-1.5 rounded-lg bg-[#1e3a5f] text-white text-xs font-semibold hover:bg-[#152a45] flex items-center gap-1 cursor-pointer">
               <i data-lucide="plus" class="w-3.5 h-3.5"></i>
@@ -723,6 +761,12 @@
       'Muadil Toner Satışı',
       'Orijinal Kartuş / Toner',
       'Fuser / Paten Değişimi',
+      'Bilgisayar / Laptop Tamiri',
+      'Format & Yazılım Kurulumu',
+      'SSD / RAM Yükseltme',
+      'Ekran / Klavye / Batarya Değişimi',
+      'Anakart / Ekran Kartı Tamiri',
+      'Termal Macun & Fan Bakımı',
       'Diğer İşlem'
     ];
 
@@ -738,6 +782,17 @@
       'Pantum',
       'Ricoh',
       'OKI',
+      'Lenovo',
+      'Asus',
+      'Dell',
+      'Acer',
+      'MSI',
+      'Apple / MacBook',
+      'Casper',
+      'Monster',
+      'Toshiba',
+      'Huawei',
+      'Toplama PC',
       'Diğer'
     ];
 
@@ -749,6 +804,7 @@
 
     // Uygulama Durumu (State)
     let orders = [];
+    let currentBranchFilter = 'Tümü';
     let currentStatusFilter = 'Tümü';
     let currentPage = 1;
     let editingOrderId = null;
@@ -759,17 +815,24 @@
     let currentPhotos = [];
     let html5QrCode = null;
     let scannerTarget = null;
+    let isMutating = false;
     let customCloudUrl = localStorage.getItem(CLOUD_URL_KEY) || DEFAULT_CLOUD_URL;
 
-    // HTML Güvenlik Kaçışı
-    function escapeHtml(str) {
-      if (str === null || str === undefined) return '';
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+    // Şube Yardımcıları
+    function getOrderBranch(order) {
+      return order && order.branch ? order.branch : 'Çarşı Şube';
+    }
+
+    function getBranchBadgeHtml(branch) {
+      if (branch === 'Karataş Şube') {
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-teal-100 text-teal-800 border border-teal-200">Karataş</span>`;
+      }
+      return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-100 text-indigo-800 border border-indigo-200">Çarşı</span>`;
+    }
+
+    function getBranchOrders() {
+      if (currentBranchFilter === 'Tümü') return orders;
+      return orders.filter((o) => getOrderBranch(o) === currentBranchFilter);
     }
 
     // 1. Cihazın Kalıcı Hafızasından (localStorage) Yükle & Kaydet
@@ -791,18 +854,30 @@
       try {
         localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(orders));
       } catch (e) {
-        console.error('Local storage kaydetme hatası:', e);
+        // Tarayıcı 5MB localStorage kotası fotoğraflardan dolayı dolarsa, cihaz hafızasına fotoğrafsız hafif kopya yaz (sınırsız kayıt için)
+        console.warn('Local storage kotası doldu, hafif yedekleme moduna geçiliyor:', e);
+        try {
+          const lightOrders = orders.map((o) => {
+            const copy = { ...o };
+            delete copy.photos;
+            return copy;
+          });
+          localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(lightOrders));
+        } catch (err2) {
+          console.error('Hafif yedekleme hatası:', err2);
+        }
       }
     }
 
     // 2. Firebase Realtime Database (REST API) Senkronizasyonu
     async function fetchFromCustomCloud() {
-      if (!customCloudUrl) return;
+      if (!customCloudUrl || isMutating) return;
       const cleanUrl = customCloudUrl.replace(/\/$/, '');
       try {
         const res = await fetch(`${cleanUrl}/${CLOUD_NODE}.json`);
         if (!res.ok) return;
         const data = await res.json();
+        if (isMutating) return;
         if (data && typeof data === 'object') {
           const list = Object.keys(data).map((key) => ({
             ...data[key],
@@ -825,16 +900,22 @@
     }
 
     async function pushOrderToCustomCloud(orderObj) {
-      if (!customCloudUrl) return;
+      if (!customCloudUrl) return true;
       const cleanUrl = customCloudUrl.replace(/\/$/, '');
       try {
-        await fetch(`${cleanUrl}/${CLOUD_NODE}/${orderObj.id}.json`, {
+        const res = await fetch(`${cleanUrl}/${CLOUD_NODE}/${orderObj.id}.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(orderObj)
         });
+        if (!res.ok) {
+          console.warn('Buluta yazma başarısız:', res.status);
+          return false;
+        }
+        return true;
       } catch (err) {
         console.warn('Buluta yazma hatası:', err);
+        return false;
       }
     }
 
@@ -876,6 +957,7 @@
     }
 
     // Bildirim Gösterimi
+    let toastTimer = null;
     function showToast(msg) {
       const toast = document.getElementById('toast');
       const toastText = document.getElementById('toastText');
@@ -883,13 +965,24 @@
       toastText.textContent = msg;
       toast.classList.remove('hidden');
       toast.classList.add('flex');
-      setTimeout(() => {
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
         toast.classList.add('hidden');
         toast.classList.remove('flex');
       }, 3200);
     }
 
-    // Yardımcı Formatlayıcılar
+    // Yardımcı Formatlayıcılar ve Güvenlik Fonksiyonları
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
     function formatDateTR(dateStr) {
       if (!dateStr) return '-';
       if (dateStr.includes('.')) return dateStr;
@@ -914,30 +1007,34 @@
       );
     }
 
-    // Cihaz / İşlem Özeti Üretici
     function getOrderItemsSummary(order) {
-      if (!order.items || order.items.length === 0) return '-';
-      const first = order.items[0];
+      const items = order && Array.isArray(order.items) ? order.items : [];
+      if (items.length === 0) return '-';
+      const first = items[0];
       const mainText = `${first.brand || ''} ${first.model || ''}`.trim() || first.serviceType || 'İşlem';
-      const subText = first.serviceType || '';
-      const extraCount = order.items.length > 1 ? ` (+${order.items.length - 1} kalem)` : '';
+      const subText = `${first.serviceType || ''}${Number(first.quantity) > 1 ? ` (${first.quantity} Ad.)` : ''}`.trim();
+      const extraCount = items.length > 1 ? ` +${items.length - 1}` : '';
       return { mainText, subText, extraCount };
     }
 
-    // Filtrelenmiş Kayıtları Getir (Müşteri, Telefon, Adres, Marka, Model, Barkod veya İşlem araması)
+    // Filtrelenmiş Kayıtları Getir (Müşteri, Telefon, Adres, Şube, Marka, Model, Barkod veya İşlem araması)
     function getFilteredOrders() {
       const q = (document.getElementById('searchInput')?.value || '').toLowerCase().trim();
-      return orders.filter((order) => {
+      const branchOrders = getBranchOrders();
+      return branchOrders.filter((order) => {
         const itemsText = (order.items || [])
           .map((it) => `${it.brand || ''} ${it.model || ''} ${it.barcode || ''} ${it.serviceType || ''} ${it.note || ''}`)
           .join(' ')
           .toLowerCase();
+
+        const branchText = getOrderBranch(order).toLowerCase();
 
         const matchesSearch =
           !q ||
           (order.fullName && order.fullName.toLowerCase().includes(q)) ||
           (order.phone && order.phone.toLowerCase().includes(q)) ||
           (order.address && order.address.toLowerCase().includes(q)) ||
+          branchText.includes(q) ||
           itemsText.includes(q);
 
         const matchesStatus = currentStatusFilter === 'Tümü' || order.status === currentStatusFilter;
@@ -945,8 +1042,48 @@
       });
     }
 
+    // Şube Sekmelerini Render Et
+    function renderBranchTabs() {
+      const allCount = orders.length;
+      const carsiCount = orders.filter((o) => getOrderBranch(o) === 'Çarşı Şube').length;
+      const karatasCount = orders.filter((o) => getOrderBranch(o) === 'Karataş Şube').length;
+
+      const elAll = document.getElementById('countBranchAll');
+      const elCarsi = document.getElementById('countBranchCarsi');
+      const elKaratas = document.getElementById('countBranchKaratas');
+      if (elAll) elAll.textContent = allCount;
+      if (elCarsi) elCarsi.textContent = carsiCount;
+      if (elKaratas) elKaratas.textContent = karatasCount;
+
+      const tabs = [
+        { id: 'tabBranchAll', countId: 'countBranchAll', key: 'Tümü', activeClass: 'bg-[#1e3a5f] text-white shadow-sm' },
+        { id: 'tabBranchCarsi', countId: 'countBranchCarsi', key: 'Çarşı Şube', activeClass: 'bg-indigo-700 text-white shadow-sm' },
+        { id: 'tabBranchKaratas', countId: 'countBranchKaratas', key: 'Karataş Şube', activeClass: 'bg-teal-700 text-white shadow-sm' }
+      ];
+
+      tabs.forEach((t) => {
+        const btn = document.getElementById(t.id);
+        const badge = document.getElementById(t.countId);
+        if (!btn || !badge) return;
+        const isActive = currentBranchFilter === t.key;
+        btn.className = `flex-1 min-w-[120px] py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition cursor-pointer ${
+          isActive ? t.activeClass : 'text-slate-600 hover:bg-slate-100'
+        }`;
+        badge.className = `px-2 py-0.5 rounded-full text-[11px] ${
+          isActive ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'
+        }`;
+      });
+    }
+
+    function setBranchFilter(branch) {
+      currentBranchFilter = branch;
+      currentPage = 1;
+      renderAll();
+    }
+
     // Ana Render Fonksiyonu
     function renderAll() {
+      renderBranchTabs();
       renderStats();
       renderStatusPills();
       renderOrdersList();
@@ -956,11 +1093,12 @@
     }
 
     function renderStats() {
-      const totalCustomers = orders.length;
-      const activeOrders = orders.filter((o) => o.status !== 'Teslim Edildi').length;
-      const totalRevenue = orders.reduce((acc, o) => acc + (Number(o.totalAmount) || 0), 0);
-      const totalCollected = orders.reduce((acc, o) => acc + (Number(o.depositAmount) || 0), 0);
-      const totalReceivable = orders.reduce((acc, o) => {
+      const branchOrders = getBranchOrders();
+      const totalCustomers = branchOrders.length;
+      const activeOrders = branchOrders.filter((o) => o.status !== 'Teslim Edildi').length;
+      const totalRevenue = branchOrders.reduce((acc, o) => acc + (Number(o.totalAmount) || 0), 0);
+      const totalCollected = branchOrders.reduce((acc, o) => acc + (Number(o.depositAmount) || 0), 0);
+      const totalReceivable = branchOrders.reduce((acc, o) => {
         const t = Number(o.totalAmount) || 0;
         const d = Number(o.depositAmount) || 0;
         return acc + Math.max(0, t - d);
@@ -987,18 +1125,19 @@
     function renderStatusPills() {
       const container = document.getElementById('statusPillsContainer');
       if (!container) return;
+      const branchOrders = getBranchOrders();
 
       const allActive = currentStatusFilter === 'Tümü';
       let html = `
         <button onclick="setStatusFilter('Tümü')" class="px-3 py-1.5 rounded-full text-xs font-semibold transition shrink-0 cursor-pointer ${
           allActive ? 'bg-[#1e3a5f] text-white shadow-xs' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
         }">
-          Tümü (${orders.length})
+          Tümü (${branchOrders.length})
         </button>
       `;
 
       SERVICE_STATUSES.forEach((st) => {
-        const count = orders.filter((o) => o.status === st.id).length;
+        const count = branchOrders.filter((o) => o.status === st.id).length;
         const active = currentStatusFilter === st.id;
         html += `
           <button onclick="setStatusFilter('${st.id}')" class="px-3 py-1.5 rounded-full text-xs font-semibold transition flex items-center gap-1.5 shrink-0 cursor-pointer ${
@@ -1061,8 +1200,11 @@
             return `
               <tr class="hover:bg-slate-50/90 transition">
                 <td class="py-3.5 px-4 font-medium text-slate-900">
-                  <div class="font-semibold">${escapeHtml(order.fullName) || '-'}</div>
-                  ${order.address ? `<div class="text-[11px] text-slate-500 truncate max-w-[200px]" title="${escapeHtml(order.address)}">${escapeHtml(order.address)}</div>` : ''}
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="font-semibold">${escapeHtml(order.fullName) || '-'}</span>
+                    ${getBranchBadgeHtml(getOrderBranch(order))}
+                  </div>
+                  ${order.address ? `<div class="text-[11px] text-slate-500 truncate max-w-[200px] mt-0.5" title="${escapeHtml(order.address)}">${escapeHtml(order.address)}</div>` : ''}
                 </td>
                 <td class="py-3.5 px-4 text-slate-700 whitespace-nowrap">${escapeHtml(order.phone) || '-'}</td>
                 <td class="py-3.5 px-4 text-slate-700">
@@ -1150,7 +1292,10 @@
               <div class="p-4 space-y-3 bg-white">
                 <div class="flex items-start justify-between gap-2">
                   <div>
-                    <h3 class="font-bold text-slate-900 text-base">${escapeHtml(order.fullName) || '-'}</h3>
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <h3 class="font-bold text-slate-900 text-base">${escapeHtml(order.fullName) || '-'}</h3>
+                      ${getBranchBadgeHtml(getOrderBranch(order))}
+                    </div>
                     <a href="tel:${escapeHtml(order.phone)}" class="text-xs text-[#1e3a5f] font-semibold flex items-center gap-1 mt-0.5">
                       ${escapeHtml(order.phone) || '-'}
                     </a>
@@ -1414,8 +1559,8 @@
       scannerTarget = null;
     }
 
-    // Fotoğraf Sıkıştırma ve Önizleme Fonksiyonları
-    function compressImageToDataUrl(file, maxWidth = 800, quality = 0.72) {
+    // Fotoğraf Sıkıştırma ve Önizleme Fonksiyonları (Hızlı yükleme ve sınırsız kayıt için optimize edildi)
+    function compressImageToDataUrl(file, maxWidth = 640, quality = 0.62) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onerror = reject;
@@ -1538,8 +1683,9 @@
 
     function openNewOrderModal() {
       editingOrderId = null;
-      document.getElementById('formModalTitle').textContent = 'Yeni Yazıcı Servis / Toner Dolum Kaydı';
+      document.getElementById('formModalTitle').textContent = 'Yeni Servis / Dolum Kaydı';
       document.getElementById('btnSubmitOrder').textContent = 'Kaydı Tamamla';
+      document.getElementById('fieldBranch').value = currentBranchFilter === 'Karataş Şube' ? 'Karataş Şube' : 'Çarşı Şube';
       document.getElementById('fieldFullName').value = '';
       document.getElementById('fieldPhone').value = '';
       document.getElementById('fieldStatus').value = 'Teslim Alındı';
@@ -1566,6 +1712,7 @@
       editingOrderId = id;
       document.getElementById('formModalTitle').textContent = 'Servis & Dolum Kaydını Düzenle';
       document.getElementById('btnSubmitOrder').textContent = 'Değişiklikleri Kaydet';
+      document.getElementById('fieldBranch').value = getOrderBranch(ord);
       document.getElementById('fieldFullName').value = ord.fullName || '';
       document.getElementById('fieldPhone').value = ord.phone || '';
       document.getElementById('fieldStatus').value = ord.status || 'Teslim Alındı';
@@ -1630,59 +1777,85 @@
 
     async function handleSaveOrder(e) {
       e.preventDefault();
-      const payload = {
-        id: editingOrderId || 'srv_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7),
-        fullName: document.getElementById('fieldFullName').value.trim(),
-        phone: document.getElementById('fieldPhone').value.trim(),
-        status: document.getElementById('fieldStatus').value,
-        orderDate: document.getElementById('fieldOrderDate').value,
-        deliveryDate: document.getElementById('fieldDeliveryDate').value,
-        address: document.getElementById('fieldAddress').value.trim(),
-        totalAmount: Number(document.getElementById('fieldTotalAmount').value) || 0,
-        depositAmount: Number(document.getElementById('fieldDepositAmount').value) || 0,
-        notes: document.getElementById('fieldNotes').value.trim(),
-        items: currentItems,
-        photos: currentPhotos,
-        updatedAt: Date.now()
-      };
+      if (isMutating) return;
+      isMutating = true;
 
-      if (editingOrderId) {
-        const idx = orders.findIndex((o) => o.id === editingOrderId);
-        if (idx > -1) {
-          payload.createdAt = orders[idx].createdAt || Date.now();
-          orders[idx] = payload;
-        }
-      } else {
-        payload.createdAt = Date.now();
-        orders.unshift(payload);
+      const submitBtn = document.getElementById('btnSubmitOrder');
+      const originalBtnText = submitBtn ? submitBtn.textContent : 'Kaydı Tamamla';
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Kaydediliyor...';
       }
 
-      saveToLocalStorage();
-      closeOrderFormModal();
-      renderAll();
-      showToast(editingOrderId ? 'Servis kaydı güncellendi.' : 'Yeni servis/dolum kaydı oluşturuldu.');
+      try {
+        const payload = {
+          id: editingOrderId || 'srv_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7),
+          branch: document.getElementById('fieldBranch').value || 'Çarşı Şube',
+          fullName: document.getElementById('fieldFullName').value.trim(),
+          phone: document.getElementById('fieldPhone').value.trim(),
+          status: document.getElementById('fieldStatus').value,
+          orderDate: document.getElementById('fieldOrderDate').value,
+          deliveryDate: document.getElementById('fieldDeliveryDate').value,
+          address: document.getElementById('fieldAddress').value.trim(),
+          totalAmount: Number(document.getElementById('fieldTotalAmount').value) || 0,
+          depositAmount: Number(document.getElementById('fieldDepositAmount').value) || 0,
+          notes: document.getElementById('fieldNotes').value.trim(),
+          items: currentItems,
+          photos: currentPhotos,
+          updatedAt: Date.now()
+        };
 
-      await pushOrderToCustomCloud(payload);
+        if (editingOrderId) {
+          const idx = orders.findIndex((o) => o.id === editingOrderId);
+          if (idx > -1) {
+            payload.createdAt = orders[idx].createdAt || Date.now();
+            orders[idx] = payload;
+          }
+        } else {
+          payload.createdAt = Date.now();
+          orders.unshift(payload);
+        }
+
+        saveToLocalStorage();
+        closeOrderFormModal();
+        renderAll();
+
+        const cloudOk = await pushOrderToCustomCloud(payload);
+        if (cloudOk) {
+          showToast(editingOrderId ? 'Servis kaydı güncellendi.' : 'Yeni servis kaydı buluta kaydedildi.');
+        } else {
+          showToast('Kayıt eklendi ancak buluta gönderilemedi, interneti kontrol edin.');
+        }
+      } finally {
+        isMutating = false;
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = originalBtnText;
+        }
+      }
     }
 
     async function quickStatusChange(id, newStatus) {
       const idx = orders.findIndex((o) => o.id === id);
       if (idx === -1) return;
-      orders[idx].status = newStatus;
-      orders[idx].updatedAt = Date.now();
-      saveToLocalStorage();
-      renderAll();
-      showToast(`İşlem durumu "${newStatus}" olarak güncellendi.`);
-      await pushOrderToCustomCloud(orders[idx]);
+      isMutating = true;
+      try {
+        orders[idx].status = newStatus;
+        orders[idx].updatedAt = Date.now();
+        saveToLocalStorage();
+        renderAll();
+        showToast(`İşlem durumu "${newStatus}" olarak güncellendi.`);
+        await pushOrderToCustomCloud(orders[idx]);
+      } finally {
+        isMutating = false;
+      }
     }
 
     function openViewOrderModal(id) {
       const ord = orders.find((o) => o.id === id);
       if (!ord) return;
       viewingOrderId = id;
-      document.getElementById('viewModalTitle').textContent = `${ord.fullName} — Servis & Dolum Fişi`;
-      document.getElementById('viewModalSubtitle').textContent = `Güncel Durum: ${ord.status}`;
-
+      const branchName = getOrderBranch(ord);
       const total = Number(ord.totalAmount) || 0;
       const dep = Number(ord.depositAmount) || 0;
       const rem = Math.max(0, total - dep);
@@ -1695,10 +1868,10 @@
               <tr>
                 <td class="p-2.5 font-semibold">${escapeHtml(it.serviceType) || '-'}</td>
                 <td class="p-2.5">
-                  <div class="font-bold text-[#1e3a5f]">${escapeHtml(it.brand || '')} ${escapeHtml(it.model || '-')}</div>
+                  <div class="font-semibold text-slate-800">${escapeHtml(`${it.brand || ''} ${it.model || ''}`.trim()) || '-'}</div>
                   ${it.barcode ? `<div class="font-mono text-[10px] text-slate-500">SN: ${escapeHtml(it.barcode)}</div>` : ''}
                 </td>
-                <td class="p-2.5 text-center">${escapeHtml(it.quantity || 1)}</td>
+                <td class="p-2.5 text-center font-semibold">${it.quantity || 1}</td>
                 <td class="p-2.5 text-slate-600">${escapeHtml(it.note) || '-'}</td>
                 <td class="p-2.5 text-right font-semibold">${it.price ? formatCurrency(it.price) : '-'}</td>
               </tr>`
@@ -1706,8 +1879,14 @@
               .join('')
           : `<tr><td colspan="5" class="p-3 text-center text-slate-400">İşlem detayı girilmemiş.</td></tr>`;
 
+      document.getElementById('viewModalTitle').textContent = `${ord.fullName} — Servis & Dolum Fişi`;
+      document.getElementById('viewModalSubtitle').textContent = `${branchName} | Güncel Durum: ${ord.status}`;
       document.getElementById('viewModalBody').innerHTML = `
-        <div class="grid grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
+          <div>
+            <span class="text-xs text-slate-400 block">Şube</span>
+            <span class="font-bold text-[#1e3a5f]">${escapeHtml(branchName)}</span>
+          </div>
           <div>
             <span class="text-xs text-slate-400 block">Müşteri Telefonu</span>
             <span class="font-bold text-slate-800">${escapeHtml(ord.phone) || '-'}</span>
@@ -1718,7 +1897,7 @@
           </div>
           ${
             ord.address
-              ? `<div class="col-span-2">
+              ? `<div class="col-span-2 sm:col-span-3">
                   <span class="text-xs text-slate-400 block">Firma / Adres</span>
                   <span class="font-medium text-slate-800">${escapeHtml(ord.address)}</span>
                 </div>`
@@ -1877,9 +2056,9 @@
 
       area.innerHTML = `
         <div class="space-y-1.5">
-          <!-- Üst Başlık ve Kod -->
+          <!-- Üst Başlık, Şube ve Kod -->
           <div class="flex items-center justify-between border-b border-slate-800 pb-1">
-            <span class="font-bold tracking-tight ${sizeConfig.sub} uppercase">YAZICI SERVİS & TONER</span>
+            <span class="font-bold tracking-tight ${sizeConfig.sub} uppercase">${escapeHtml(getOrderBranch(ord).toUpperCase())}</span>
             <span class="font-mono font-bold ${sizeConfig.sub} bg-slate-900 text-white px-1.5 py-0.5 rounded">${escapeHtml(shortCode)}</span>
           </div>
 
@@ -1947,13 +2126,18 @@
 
     async function confirmDeleteOrder() {
       if (!deletingOrderId) return;
-      const idToRemove = deletingOrderId;
-      orders = orders.filter((o) => o.id !== idToRemove);
-      saveToLocalStorage();
-      closeDeleteModal();
-      renderAll();
-      showToast('Servis kaydı silindi.');
-      await deleteOrderFromCustomCloud(idToRemove);
+      isMutating = true;
+      try {
+        const idToRemove = deletingOrderId;
+        orders = orders.filter((o) => o.id !== idToRemove);
+        saveToLocalStorage();
+        closeDeleteModal();
+        renderAll();
+        showToast('Servis kaydı silindi.');
+        await deleteOrderFromCustomCloud(idToRemove);
+      } finally {
+        isMutating = false;
+      }
     }
 
     function openClearAllModal() {
@@ -1969,12 +2153,17 @@
     }
 
     async function confirmClearAllOrders() {
-      orders = [];
-      saveToLocalStorage();
-      closeClearAllModal();
-      renderAll();
-      showToast('Tüm servis kayıtları temizlendi.');
-      await clearAllFromCustomCloud();
+      isMutating = true;
+      try {
+        orders = [];
+        saveToLocalStorage();
+        closeClearAllModal();
+        renderAll();
+        showToast('Tüm servis kayıtları temizlendi.');
+        await clearAllFromCustomCloud();
+      } finally {
+        isMutating = false;
+      }
     }
 
     function openWhatsApp(id) {
@@ -2003,7 +2192,7 @@
     function exportToCSV() {
       const filtered = getFilteredOrders();
       if (filtered.length === 0) return;
-      const headers = ['Müşteri / Firma', 'Telefon', 'Cihaz / İşlem Detayı', 'Giriş Tarihi', 'Teslim Tarihi', 'Durum', 'Toplam Tutar', 'Alınan Para', 'Kalan Bakiye', 'Adres', 'Notlar'];
+      const headers = ['Şube', 'Müşteri / Firma', 'Telefon', 'Cihaz / İşlem Detayı', 'Giriş Tarihi', 'Teslim Tarihi', 'Durum', 'Toplam Tutar', 'Alınan Para', 'Kalan Bakiye', 'Adres', 'Notlar'];
       const rows = filtered.map((o) => {
         const total = Number(o.totalAmount) || 0;
         const dep = Number(o.depositAmount) || 0;
@@ -2012,6 +2201,7 @@
           .map((it) => `${it.serviceType} - ${it.brand} ${it.model}${it.barcode ? ' [SN: ' + it.barcode + ']' : ''} (${it.quantity || 1} Ad.)`)
           .join(' | ');
         return [
+          `"${getOrderBranch(o)}"`,
           `"${(o.fullName || '').replace(/"/g, '""')}"`,
           `"${o.phone || ''}"`,
           `"${itemsDesc.replace(/"/g, '""')}"`,
