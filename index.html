@@ -59,6 +59,21 @@
         width: 100%;
         box-shadow: none !important;
       }
+      @page {
+        margin: 8mm;
+      }
+      .a4-labels-grid {
+        display: grid !important;
+        grid-template-columns: repeat(4, 4.5cm) !important;
+        gap: 3mm !important;
+        justify-content: center;
+      }
+      .a4-label-card {
+        width: 4.5cm !important;
+        height: 4.2cm !important;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
       .no-print {
         display: none !important;
       }
@@ -139,7 +154,7 @@
               Pişkin Kartuş
             </h1>
             <p class="text-[11px] sm:text-xs text-sky-200 hidden sm:block">
-              Çarşı & Karataş Şube — Ortak Bulut Takip Sistemi
+              Merkez & Karataş Şube — Ortak Bulut Takip Sistemi
             </p>
           </div>
         </div>
@@ -192,11 +207,11 @@
         <button
           type="button"
           id="tabBranchCarsi"
-          onclick="setBranchFilter('Çarşı Şube')"
+          onclick="setBranchFilter('Merkez Şube')"
           class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 cursor-pointer text-slate-600 hover:bg-slate-100"
         >
           <i data-lucide="store" class="w-4 h-4"></i>
-          <span>Çarşı Şube</span>
+          <span>Merkez Şube</span>
           <span id="badgeBranchCarsi" class="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px]">0</span>
         </button>
         <button
@@ -297,8 +312,8 @@
               onclick="openA4ListModal()"
               class="px-3.5 py-2 rounded-lg border border-sky-200 bg-sky-50/70 hover:bg-sky-100 text-[#1e3a5f] text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition cursor-pointer"
             >
-              <i data-lucide="printer" class="w-4 h-4 text-[#1e3a5f]"></i>
-              <span>A4 Liste Yazdır</span>
+              <i data-lucide="grid" class="w-4 h-4 text-[#1e3a5f]"></i>
+              <span>A4 Toplu Etiket (4x5 cm)</span>
             </button>
           </div>
         </div>
@@ -399,7 +414,7 @@
     <footer class="bg-[#1e3a5f] text-white mt-10">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between text-xs">
         <span>Pişkin Kartuş — Teknik Servis & Toner Yönetimi</span>
-        <span class="px-2.5 py-1 rounded-full bg-white/15 font-medium">v3.3 Çarşı & Karataş</span>
+        <span class="px-2.5 py-1 rounded-full bg-white/15 font-medium">v3.4 Merkez & Karataş</span>
       </div>
     </footer>
   </div>
@@ -423,7 +438,7 @@
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Şube *</label>
             <select id="fieldBranch" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm font-semibold focus:ring-2 focus:ring-[#1e3a5f] focus:outline-none">
-              <option value="Çarşı Şube">Çarşı Şube</option>
+              <option value="Merkez Şube">Merkez Şube</option>
               <option value="Karataş Şube">Karataş Şube</option>
             </select>
           </div>
@@ -581,25 +596,28 @@
           Evet, Sil
         </button>
       </div>
-  <!-- MODAL 4: A4 TOPLU LİSTE ÖNİZLEME VE YAZDIRMA -->
+    </div>
+  </div>
+
+  <!-- MODAL 4: A4 TOPLU ETİKET ÖNİZLEME VE YAZDIRMA (4cm x 5cm) -->
   <div id="a4ListModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs items-center justify-center p-3 sm:p-4 overflow-y-auto">
     <div id="a4ListPrintArea" class="bg-white rounded-2xl shadow-2xl w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden">
       <div class="px-6 py-4 bg-[#1e3a5f] text-white flex items-center justify-between no-print">
         <div>
-          <h3 class="font-bold text-lg">A4 Teslim Alınan Ürünler Listesi</h3>
+          <h3 class="font-bold text-lg">A4 Sayfası — 4cm x 5cm Toplu Cihaz Etiketleri</h3>
           <p id="a4ModalSubtitle" class="text-xs text-sky-200"></p>
         </div>
         <div class="flex items-center gap-2">
           <button onclick="printA4List()" class="px-4 py-2 rounded-lg bg-white text-[#1e3a5f] hover:bg-sky-50 text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-sm">
             <i data-lucide="printer" class="w-4 h-4"></i>
-            <span>A4 Yazdır</span>
+            <span>A4 Etiketleri Yazdır</span>
           </button>
           <button onclick="closeA4ListModal()" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer">
             <i data-lucide="x" class="w-5 h-5"></i>
           </button>
         </div>
       </div>
-      <div id="a4ListBody" class="p-6 overflow-y-auto space-y-4 text-xs text-slate-800"></div>
+      <div id="a4ListBody" class="p-5 overflow-y-auto bg-slate-100 text-slate-900"></div>
     </div>
   </div>
 
@@ -829,14 +847,15 @@
 
     // Şube Yardımcıları
     function getOrderBranch(order) {
-      return order && order.branch ? order.branch : 'Çarşı Şube';
+      if (!order || !order.branch || order.branch === 'Çarşı Şube') return 'Merkez Şube';
+      return order.branch;
     }
 
     function getBranchBadgeHtml(branch) {
       if (branch === 'Karataş Şube') {
         return '<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-teal-100 text-teal-800 border border-teal-200">Karataş</span>';
       }
-      return '<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-100 text-indigo-800 border border-indigo-200">Çarşı</span>';
+      return '<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-100 text-indigo-800 border border-indigo-200">Merkez</span>';
     }
 
     function getBranchOrders() {
@@ -1062,7 +1081,7 @@
 
     function renderBranchTabs() {
       const countAll = orders.length;
-      const countCarsi = orders.filter((o) => getOrderBranch(o) === 'Çarşı Şube').length;
+      const countCarsi = orders.filter((o) => getOrderBranch(o) === 'Merkez Şube').length;
       const countKaratas = orders.filter((o) => getOrderBranch(o) === 'Karataş Şube').length;
 
       document.getElementById('badgeBranchAll').textContent = countAll;
@@ -1071,7 +1090,7 @@
 
       const tabs = [
         { id: 'tabBranchAll', badge: 'badgeBranchAll', val: 'Tümü' },
-        { id: 'tabBranchCarsi', badge: 'badgeBranchCarsi', val: 'Çarşı Şube' },
+        { id: 'tabBranchCarsi', badge: 'badgeBranchCarsi', val: 'Merkez Şube' },
         { id: 'tabBranchKaratas', badge: 'badgeBranchKaratas', val: 'Karataş Şube' }
       ];
 
@@ -1554,7 +1573,7 @@
       editingOrderId = null;
       document.getElementById('formModalTitle').textContent = 'Yeni Servis / Toner Kaydı Ekle';
       document.getElementById('btnSubmitOrder').textContent = 'Kaydı Tamamla';
-      document.getElementById('fieldBranch').value = currentBranchFilter !== 'Tümü' ? currentBranchFilter : 'Çarşı Şube';
+      document.getElementById('fieldBranch').value = currentBranchFilter !== 'Tümü' ? currentBranchFilter : 'Merkez Şube';
       document.getElementById('fieldFullName').value = '';
       document.getElementById('fieldPhone').value = '';
       document.getElementById('fieldStatus').value = 'Teslim Alındı';
@@ -1673,7 +1692,7 @@
 
         const payload = {
           id: editingOrderId || 'srv_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7),
-          branch: document.getElementById('fieldBranch').value || 'Çarşı Şube',
+          branch: document.getElementById('fieldBranch').value || 'Merkez Şube',
           fullName: document.getElementById('fieldFullName').value.trim(),
           phone: document.getElementById('fieldPhone').value.trim(),
           status: statusVal,
@@ -1863,89 +1882,70 @@
       setTimeout(() => document.body.classList.remove('printing-receipt'), 500);
     }
 
-    // A4 Toplu Liste Modalı & Yazdırma
+    // A4 Toplu Etiket (4cm x 5cm) Modalı & Yazdırma
+    // A4 Toplu Etiket (4cm x 5cm) Modalı & Yazdırma (Sadece "Teslim Alındı" olanlar)
     function openA4ListModal() {
-      const filtered = getFilteredOrders();
+      const filtered = getFilteredOrders().filter((o) => o.status === 'Teslim Alındı');
       const subtitle = document.getElementById('a4ModalSubtitle');
       const body = document.getElementById('a4ListBody');
       if (!body) return;
 
-      const branchLabel = currentBranchFilter === 'Tümü' ? 'Tüm Şubeler (Çarşı & Karataş)' : currentBranchFilter;
-      const statusLabel = currentStatusFilter === 'Tümü' ? 'Tüm Durumlar' : currentStatusFilter;
-      const todayStr = new Date().toLocaleDateString('tr-TR');
+      const branchLabel = currentBranchFilter === 'Tümü' ? 'Tüm Şubeler (Merkez & Karataş)' : currentBranchFilter;
+
+      // Her "Teslim Alındı" kaydının içindeki her bir cihaz/toner kalemi için ayrı 4x5 cm etiket üret
+      const labelCards = [];
+      filtered.forEach((o) => {
+        const branchShort = getOrderBranch(o).replace(' Şube', '').toUpperCase();
+        const tot = Number(o.totalAmount) || 0;
+        const dep = Number(o.depositAmount) || 0;
+        const rem = Math.max(0, tot - dep);
+        const items = o.items && o.items.length > 0 ? o.items : [{ serviceType: 'Servis', brand: '', model: 'Cihaz', quantity: 1 }];
+
+        items.forEach((it) => {
+          const deviceTitle = `${it.brand || ''} ${it.model || ''}`.trim() || 'Cihaz / Toner';
+          const qtyBadge = Number(it.quantity) > 1 ? ` (x${it.quantity})` : '';
+          labelCards.push(`
+            <div class="a4-label-card bg-white border-2 border-slate-900 rounded p-1.5 flex flex-col justify-between overflow-hidden shadow-xs" style="width: 4.5cm; height: 4.2cm; box-sizing: border-box;">
+              <div>
+                <div class="flex items-center justify-between border-b border-slate-900 pb-0.5 mb-1 text-[8px] font-extrabold tracking-tight">
+                  <span>PİŞKİN • ${escapeHtml(branchShort)}</span>
+                  <span class="bg-slate-900 text-white px-1 rounded-[2px] truncate max-w-[65px]">${escapeHtml(o.status || '')}</span>
+                </div>
+                <div class="font-extrabold text-[10px] leading-tight truncate">${escapeHtml(o.fullName || '-')}</div>
+                <div class="font-semibold text-[8.5px] text-slate-700 leading-tight mb-1">${escapeHtml(o.phone || '-')}</div>
+                <div class="bg-slate-100 border border-slate-300 rounded px-1 py-0.5 text-[8.5px] leading-tight">
+                  <div class="font-bold truncate">${escapeHtml(deviceTitle)}${qtyBadge}</div>
+                  <div class="text-[7.5px] text-slate-700 truncate">${escapeHtml(it.serviceType || '')}</div>
+                  ${it.barcode ? `<div class="font-mono text-[7px] font-bold truncate">SN: ${escapeHtml(it.barcode)}</div>` : ''}
+                </div>
+                ${it.note || o.notes ? `<div class="text-[7px] text-slate-700 mt-0.5 leading-tight line-clamp-2">Not: ${escapeHtml(it.note || o.notes)}</div>` : ''}
+              </div>
+              <div class="border-t border-slate-400 pt-0.5 flex items-center justify-between text-[7.5px] font-bold">
+                <span>${formatDateTR(o.orderDate)}${o.orderTime ? ' ' + escapeHtml(o.orderTime) : ''}</span>
+                <span>${rem > 0 ? 'Kalan: ' + formatCurrency(rem) : (tot > 0 ? 'Ödendi' : '')}</span>
+              </div>
+            </div>
+          `);
+        });
+      });
 
       if (subtitle) {
-        subtitle.textContent = `${branchLabel} • ${statusLabel} (${filtered.length} Kayıt)`;
+        subtitle.textContent = `${branchLabel} • Sadece Teslim Alındı Durumundakiler (${labelCards.length} Adet 4x5 cm Etiket)`;
       }
 
-      const sumTotal = filtered.reduce((acc, o) => acc + (Number(o.totalAmount) || 0), 0);
-      const sumDeposit = filtered.reduce((acc, o) => acc + (Number(o.depositAmount) || 0), 0);
-      const sumRemaining = filtered.reduce((acc, o) => acc + Math.max(0, (Number(o.totalAmount) || 0) - (Number(o.depositAmount) || 0)), 0);
-
-      const rowsHtml =
-        filtered.length === 0
-          ? '<tr><td colspan="7" class="p-4 text-center text-slate-500">Yazdırılacak kayıt bulunamadı.</td></tr>'
-          : filtered
-              .map((o, i) => {
-                const tot = Number(o.totalAmount) || 0;
-                const dep = Number(o.depositAmount) || 0;
-                const rem = Math.max(0, tot - dep);
-                const itemsStr = (o.items || [])
-                  .map((it) => `${it.brand || ''} ${it.model || ''} (${it.serviceType || ''})${Number(it.quantity) > 1 ? ' x' + it.quantity : ''}${it.barcode ? ' [SN:' + it.barcode + ']' : ''}`.trim())
-                  .join(', ');
-                return `
-                  <tr class="border-b border-slate-300">
-                    <td class="p-2 font-semibold">${i + 1}</td>
-                    <td class="p-2 font-semibold">${escapeHtml(getOrderBranch(o).replace(' Şube', ''))}</td>
-                    <td class="p-2">
-                      <div class="font-bold">${escapeHtml(o.fullName || '-')}</div>
-                      <div class="text-[10px] text-slate-600">${escapeHtml(o.phone || '-')}</div>
-                    </td>
-                    <td class="p-2">${escapeHtml(itemsStr || '-')}</td>
-                    <td class="p-2 whitespace-nowrap">${formatDateTR(o.orderDate)}${o.orderTime ? ' ' + escapeHtml(o.orderTime) : ''}</td>
-                    <td class="p-2 font-semibold">${escapeHtml(o.status || '-')}</td>
-                    <td class="p-2 text-right whitespace-nowrap">
-                      <div>Top: ${formatCurrency(tot)}</div>
-                      <div class="text-[10px]">Alınan: ${formatCurrency(dep)} | Kalan: <strong>${formatCurrency(rem)}</strong></div>
-                    </td>
-                  </tr>
-                `;
-              })
-              .join('');
-
-      body.innerHTML = `
-        <div class="flex items-center justify-between border-b-2 border-slate-900 pb-3">
-          <div>
-            <h2 class="text-lg font-extrabold text-slate-900">PİŞKİN KARTUŞ — TESLİM ALINAN ÜRÜNLER LİSTESİ</h2>
-            <p class="text-xs text-slate-600">Şube: <strong>${escapeHtml(branchLabel)}</strong> | Filtre: <strong>${escapeHtml(statusLabel)}</strong></p>
+      if (labelCards.length === 0) {
+        body.innerHTML = '<div class="p-8 text-center text-slate-500 text-sm bg-white rounded-xl">Şu an <strong>"Teslim Alındı"</strong> durumunda yazdırılacak ürün bulunmuyor.</div>';
+      } else {
+        body.innerHTML = `
+          <div class="mb-3 text-xs text-slate-600 flex items-center justify-between no-print">
+            <span>Sadece <strong>"Teslim Alındı"</strong> durumundaki ürünler A4 sayfasına yan yana <strong>4 sütun</strong> halinde (4cm x 5cm) dizilmiştir.</span>
+            <span class="font-bold text-[#1e3a5f]">Toplam ${labelCards.length} Etiket</span>
           </div>
-          <div class="text-right text-xs">
-            <div>Tarih: <strong>${todayStr}</strong></div>
-            <div>Toplam Kayıt: <strong>${filtered.length} Adet</strong></div>
+          <div class="a4-labels-grid flex flex-wrap gap-2 justify-center bg-white p-4 rounded-xl border border-slate-300">
+            ${labelCards.join('')}
           </div>
-        </div>
-
-        <table class="w-full text-left border-collapse border border-slate-400 text-[11px]">
-          <thead>
-            <tr class="bg-slate-200 text-slate-900 border-b border-slate-400">
-              <th class="p-2 w-8">#</th>
-              <th class="p-2">Şube</th>
-              <th class="p-2">Müşteri / Telefon</th>
-              <th class="p-2">Cihaz / Toner / İşlem</th>
-              <th class="p-2">Giriş Tarih/Saat</th>
-              <th class="p-2">Durum</th>
-              <th class="p-2 text-right">Tutar / Bakiye</th>
-            </tr>
-          </thead>
-          <tbody>${rowsHtml}</tbody>
-        </table>
-
-        <div class="flex flex-wrap justify-end gap-6 pt-2 text-xs font-bold text-slate-900">
-          <span>Genel Toplam: ${formatCurrency(sumTotal)}</span>
-          <span>Toplam Alınan: ${formatCurrency(sumDeposit)}</span>
-          <span>Toplam Kalan Alacak: ${formatCurrency(sumRemaining)}</span>
-        </div>
-      `;
+        `;
+      }
 
       const modal = document.getElementById('a4ListModal');
       modal.classList.remove('hidden');
