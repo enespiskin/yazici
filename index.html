@@ -22,55 +22,144 @@
       background-color: #f3f5f9;
     }
     @media print {
-      body * {
-        visibility: hidden;
+      html, body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        height: auto !important;
+        overflow: visible !important;
       }
-      body.printing-receipt #printArea,
-      body.printing-receipt #printArea * {
-        visibility: visible;
+      body.printing-receipt #appScreen,
+      body.printing-receipt #orderFormModal,
+      body.printing-receipt #deleteConfirmModal,
+      body.printing-receipt #a4ListModal,
+      body.printing-receipt #cloudModal,
+      body.printing-receipt #imageLightboxModal,
+      body.printing-receipt #labelModal,
+      body.printing-receipt #barcodeScannerModal,
+      body.printing-receipt #toast {
+        display: none !important;
+      }
+      body.printing-receipt #viewOrderModal {
+        display: block !important;
+        position: static !important;
+        background: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        overflow: visible !important;
       }
       body.printing-receipt #printArea {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 100%;
+        position: static !important;
+        width: 100% !important;
+        max-width: none !important;
         box-shadow: none !important;
+        border-radius: 0 !important;
       }
-      body.printing-label #labelPrintArea,
-      body.printing-label #labelPrintArea * {
-        visibility: visible;
+
+      body.printing-label #appScreen,
+      body.printing-label #orderFormModal,
+      body.printing-label #viewOrderModal,
+      body.printing-label #deleteConfirmModal,
+      body.printing-label #a4ListModal,
+      body.printing-label #cloudModal,
+      body.printing-label #imageLightboxModal,
+      body.printing-label #barcodeScannerModal,
+      body.printing-label #toast {
+        display: none !important;
+      }
+      body.printing-label #labelModal {
+        display: block !important;
+        position: static !important;
+        background: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      body.printing-label #labelModal > div > :not(:nth-child(2)) {
+        display: none !important;
+      }
+      body.printing-label #labelModal > div > :nth-child(2) {
+        padding: 0 !important;
+      }
+      body.printing-label #labelModal > div > :nth-child(2) > :not(:nth-child(2)) {
+        display: none !important;
+      }
+      body.printing-label #labelModal > div > :nth-child(2) > :nth-child(2) {
+        background: none !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
       }
       body.printing-label #labelPrintArea {
-        position: fixed;
-        left: 0;
-        top: 0;
+        position: static !important;
         margin: 0 !important;
         box-shadow: none !important;
         border-color: #000 !important;
       }
-      body.printing-a4-list #a4ListPrintArea,
-      body.printing-a4-list #a4ListPrintArea * {
-        visibility: visible;
+
+      body.printing-a4-list #appScreen,
+      body.printing-a4-list #orderFormModal,
+      body.printing-a4-list #viewOrderModal,
+      body.printing-a4-list #deleteConfirmModal,
+      body.printing-a4-list #cloudModal,
+      body.printing-a4-list #imageLightboxModal,
+      body.printing-a4-list #labelModal,
+      body.printing-a4-list #barcodeScannerModal,
+      body.printing-a4-list #toast {
+        display: none !important;
+      }
+      body.printing-a4-list #a4ListModal {
+        display: block !important;
+        position: static !important;
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        overflow: visible !important;
       }
       body.printing-a4-list #a4ListPrintArea {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 100%;
+        position: static !important;
+        display: block !important;
+        width: 100% !important;
+        max-width: none !important;
+        max-height: none !important;
+        height: auto !important;
+        overflow: visible !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        background: #ffffff !important;
+      }
+      body.printing-a4-list #a4ListBody {
+        padding: 0 !important;
+        margin: 0 !important;
+        background: #ffffff !important;
+        overflow: visible !important;
+        height: auto !important;
+      }
+      body.printing-a4-list #a4ListBody > div {
+        background: #ffffff !important;
+        border: none !important;
+        border-radius: 0 !important;
+        padding: 0 !important;
+        margin: 0 !important;
         box-shadow: none !important;
       }
       @page {
+        size: A4 portrait;
         margin: 8mm;
       }
       .a4-labels-grid {
         display: grid !important;
         grid-template-columns: repeat(4, 4.5cm) !important;
         gap: 3mm !important;
-        justify-content: center;
+        justify-content: start !important;
+        background: #ffffff !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
       }
       .a4-label-card {
         width: 4.5cm !important;
         height: 4.2cm !important;
+        box-shadow: none !important;
         page-break-inside: avoid;
         break-inside: avoid;
       }
